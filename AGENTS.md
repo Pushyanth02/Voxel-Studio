@@ -5,3 +5,5 @@ Use README.md and python v1.py doctor. Read stdout JSON and exit status. Check s
 For M2 use python v1.py rig-check and python v1.py preview --out work/PROJECT. Keep a separate output directory per project. An unchanged verified preview can be requested with --budget 0. See README.md for clip and pose limits.
 
 For M3 start with python v1.py fight-check. Review the 120-frame action with python v1.py fight --out work/PROJECT --start 120 --end 240 --budget 120. Read result.movie, result.effects and result.receipt. See README.md for verification scope, range limits and delivery angles.
+
+For M4 run python v1.py speech-plan PROJECT/script.json and speech-check before rendering. Align only new takes with speech-align. Optional speech-draft creates scratch audio locally. Use speech PROJECT/script.json --out work/PROJECT --audio-only --budget 0 for the mix, then render a small view first. Inspect transcript_check, files, audio_receipt, receipt and rendered_frames. Keep voices and timing with the separate project. See README.md for dependencies and limits.

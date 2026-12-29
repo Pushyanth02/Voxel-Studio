@@ -208,9 +208,32 @@ def actor(scene, pose):
                 INK,
             )
     mouth = scene.local(j["mouth"], f["head"], p["head"])
-    mouth(0, 0, 0.01, 0.263 - 0.108 * face["round"], 0.029 + 0.107 * face["open"], 0.017, 0x4E2527)
-    if face["open"] > 0.3:
-        mouth(0, -0.037, 0.022, 0.128, 0.032 * face["open"], 0.01, 0xDF7772)
+    if "teeth" in face:
+        jaw = face["open"]
+        width = 0.275 + 0.055 * face["cheek"] - 0.143 * face["round"]
+        height = 0.026 + 0.129 * jaw
+        mouth(0, -0.022 * jaw, 0.011, width, height, 0.019, 0x3D1923)
+        if jaw > 0.08 and face["teeth"] > 0.04:
+            tooth = min(0.032 * face["teeth"], height * 0.52)
+            mouth(
+                0,
+                height * 0.42 - 0.022 * jaw - tooth / 2,
+                0.024,
+                width * 0.83,
+                tooth,
+                0.011,
+                0xFFECCD,
+            )
+        if jaw > 0.32:
+            mouth(
+                0, -0.022 * jaw - height * 0.29, 0.023, width * 0.62, 0.033 * jaw, 0.011, 0xDC6562
+            )
+    else:
+        mouth(
+            0, 0, 0.01, 0.263 - 0.108 * face["round"], 0.029 + 0.107 * face["open"], 0.017, 0x4E2527
+        )
+        if face["open"] > 0.3:
+            mouth(0, -0.037, 0.022, 0.128, 0.032 * face["open"], 0.01, 0xDF7772)
 
     for side in ("r", "l"):
 

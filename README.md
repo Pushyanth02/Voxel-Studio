@@ -1,6 +1,6 @@
-# Voxel Studio v1 · Phase 3
+# Voxel Studio v1 · Phase 4
 
-This M3 development build adds a paired sword exchange, contact checks, three aspect ratios, two camera angles and synchronized sound effects to the shared adult rigs. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
+Phase 4 adds synchronized speech, facial acting, English captions and reusable mixes to the paired fight pilot. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
 
 ## Start here
 
@@ -17,6 +17,45 @@ python v1.py verify starter --against "working copy/starter" --budget 36
 The first freeze compiles the trusted 5.0 worker. New freezes and verification need a writable installation, C++20 compiler, NumPy, SciPy and Pillow (see legacy/requirements.txt). FFmpeg and ffprobe are used by 5.0 delivery. Doctor reports module and tool discovery. Status, export, rollback, intake, digest and audit use just the standard library. Prefix an operation with `--store PATH` to select a persistent local state directory outside the imported tree and legacy installation.
 
 The 5.0 entry point is still `python legacy/agent.py`. Its normal release and review gates continue to apply. This build works with trusted local projects. Only run software from an installation you control. Keep personal state outside shared repositories, and back it up before recycling a workspace.
+
+## M4 · Speech and facial performance
+
+The speech workflow uses the 12-second Night Shift pilot. It accepts one English line at a time on a shared 30 fps, 48 kHz clock. The guard is visible in frames 0–239 and 312–359. The scout is visible in frames 120–311. The narrator has no face. All frame ranges in scripts are half-open. Speech projects live in their own directory alongside the installation. Preserve that folder separately from disposable output. The legacy freeze command expects a 5.0 project and does not manage speech project revisions.
+
+### Replay the pilot
+
+Extract the separate Night-Shift-M4 project beside the Voxel-Studio-v1 folder. Run from Voxel-Studio-v1. It includes selected, edited voice performances and locked timings. The software ZIP excludes recordings and language models.
+
+```sh
+python v1.py doctor
+python v1.py speech-plan ../Night-Shift-M4/script.json
+python v1.py speech-check ../Night-Shift-M4/script.json
+python v1.py speech ../Night-Shift-M4/script.json --out work/night --audio-only --budget 0
+python v1.py speech ../Night-Shift-M4/script.json --out work/night --edge 270 --budget 360
+python v1.py speech ../Night-Shift-M4/script.json --out work/night --edge 720 --budget 360
+```
+
+Use Python 3.10+ with NumPy and SciPy for checks. Audio needs FFmpeg with loudnorm. Picture also uses Pillow, a writable installation, C++20 compiler, ffprobe and FFmpeg with libx264, AAC and mov_text. See legacy/requirements.txt. Use --aspect portrait or square and --edge 270, 360, 540 or 720. Start with a small image. Reuse the same --out directory within one project, even when changing aspect. A verified picture hit allows --budget 0. A fresh view needs 360 frames. The audio master is shared across views. Changing gain_db or replacing narration can reuse the picture, provided the visible facial controls are unchanged. Inputs and cached outputs are hashed. Failed builds publish no partial delivery. Use a fresh --out if corruption is detected.
+
+### Create a performance
+
+1. Copy controls/speech.json to a fresh project as script.json. Edit the profiles and lines. Keep IDs unique, use English words and spell out numbers. Set start and end in frames without overlaps. The optional gain_db range is −12 to +6. Emotion accepts neutral, concern, resolve and urgent.
+2. Run speech-plan with the path. The standard library command emits each speaker, direction, wording, exact file name, availability and sample limit for a local actor or authorized provider. A present file still needs verification. Never put provider credentials in this file. No command sends text or recordings to a service.
+3. Place one dry mono 48 kHz PCM16 WAV named ID.wav alongside script.json. Preserve originals outside the project. Trim only silence. If a line is too long, revise the recording or schedule. For an offline English timing draft instead, use the following optional command with a build of FFmpeg containing the flite filter. It writes to a new folder and may speed up the draft to fit the slot.
+
+```sh
+python v1.py speech-draft controls/speech.json --out work/draft
+python v1.py speech-align work/draft/script.json
+python v1.py speech-check work/draft/script.json
+python v1.py speech work/draft/script.json --out work/draft-output --edge 270
+```
+
+4. New recordings require the optional pocketsphinx package for speech-align. Tested with 5.1.1. The aligner runs a word pass and a phoneme pass. Only missing timing records require the package. Unknown words require dictionary coverage or reviewed timing records. Copy the project before editing. Keep the timing folder with the project. Its filenames hash the recording identity, text, sample count and role. Editing any of those fields requires new timing. Timing records store word objects with phones as [ARPAbet, local start sample, exclusive end sample]. Review them before release. Forced alignment assumes the supplied text.
+5. For a second check, install vosk and supply a trusted local English model directory to speech-check using --asr-model PATH. Inspect result.transcript_check.all_match and individual transcriptions even if the command exits successfully. Listen to the final mix too. Recognition is approximate and never edits the script.
+
+### Results
+
+Read result.files for the MP4 with selectable English captions, captions.srt, tracks.json, mix.wav and four aligned stereo WAVs. The narration, dialogue, ambience and effects stems sum to the master in integer PCM. tracks.json contains per-frame controls and absolute closure and caption timing in samples. The audio receipt records script, timings, tools, levels and hashes. The video receipt records the linked master key, picture digest, encoded levels and stream checks. Master and decoded AAC must be within −16.2 to −13.8 LUFS and at most −1 dBTP. The mouth models use ARPAbet groups, jaw, lip width, teeth and tongue with independent brow and eye motion. P, B and M receive a closed frame even for very short phones. These checks assess rig timing. They do not establish perceptual accuracy on other speakers, languages or scenes.
 
 ## M3 · Night Shift
 

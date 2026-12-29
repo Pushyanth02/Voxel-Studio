@@ -38,11 +38,15 @@ def hit():
     return np.tanh(x)
 
 
-def effects():
+def effects(split=False):
     rng = np.random.default_rng(569)
     n = COUNT * SAMPLES
     bed = 0.011 * filter_noise(rng, n, 630, 7400) + 0.017 * filter_noise(rng, n, 74, 294)
     stereo = np.column_stack([bed + 0.007 * filter_noise(rng, n, 800, 7400) for _ in range(2)])
+
+    if split:
+        ambience = stereo
+        stereo = np.zeros_like(stereo)
 
     def cue(frame, x, pan=0, gain=1):
         start = frame * SAMPLES
@@ -84,6 +88,10 @@ def effects():
     fade = np.linspace(0, 1, RATE // 5)
     stereo[: len(fade)] *= fade[:, None]
     stereo[-len(fade) :] *= fade[::-1, None]
+    if split:
+        ambience[: len(fade)] *= fade[:, None]
+        ambience[-len(fade) :] *= fade[::-1, None]
+        return np.tanh(stereo), ambience
     return np.rint(np.tanh(stereo) * 30000).astype("<i2")
 
 

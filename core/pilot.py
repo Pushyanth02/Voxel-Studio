@@ -60,7 +60,7 @@ def perform(args):
     return render(args.out, args.aspect, args.angle, args.edge, args.start, args.end, args.budget)
 
 
-def render(out, aspect, angle, edge, start, end, budget):
+def render(out, aspect, angle, edge, start, end, budget, faces=None):
     from .direction import ANGLES, ASPECTS, packet
     from .fight import COUNT, EVENT, FPS, PLAN, SAMPLES
     from .foley import wav
@@ -97,6 +97,8 @@ def render(out, aspect, angle, edge, start, end, budget):
         environment=environment,
         sources={p.name: file_hash(p) for p in Path(__file__).parent.glob("*.py")},
     )
+    if faces is not None:
+        config["acting"] = digest(stable(faces[start:end]))
     key = digest(stable(config))
     mkdir(out)
     root = path_checked(out / key)
@@ -125,6 +127,10 @@ def render(out, aspect, angle, edge, start, end, budget):
 
         sampler = lru_cache(maxsize=COUNT)(stage)
         report = verify(sampler)
+        if faces is not None:
+            from .acting import acting
+
+            sampler = acting(sampler, faces)
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             folder = Path(tmp) / "stage"
             folder.mkdir()

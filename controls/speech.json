@@ -1,0 +1,14 @@
+{
+  "schema": "voxel.speech/1",
+  "profiles": {
+    "narrator": {"draft":"rms","direction":"After dark. Quick, intimate storytelling at 220 to 245 words a minute. Give midnight a small lift, pause, then land the last words low."},
+    "guard": {"draft":"awb","direction":"Grounded and direct. Project the warning, then deliver the revelation calmly. Stress you."},
+    "scout": {"draft":"slt","direction":"Breathless urgency. Pause after Wait, then let the promise turn into a question."}
+  },
+  "lines": [
+    {"id":"narrator","role":"narrator","start":0,"end":92,"text":"At midnight, the last train pulled in with just one passenger."},
+    {"id":"warning","role":"guard","start":92,"end":122,"emotion":"urgent","text":"Step back!"},
+    {"id":"scout","role":"scout","start":241,"end":311,"emotion":"concern","text":"Wait! You promised me the key."},
+    {"id":"reply","role":"guard","start":312,"end":360,"emotion":"resolve","text":"You are the key."}
+  ]
+}
