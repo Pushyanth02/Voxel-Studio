@@ -1,8 +1,10 @@
 """Voxel Studio v1. One JSON response per command."""
+
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
 from core.store import ROOT, Store, need, path_checked
 
 
@@ -13,9 +15,17 @@ class Parser(argparse.ArgumentParser):
 
 def run(argv):
     parser = Parser()
-    parser.add_argument("--store", type=Path, default=ROOT/".v1-state")
+    parser.add_argument("--store", type=Path, default=ROOT / ".v1-state")
     sub = parser.add_subparsers(required=True, dest="cmd")
     sub.add_parser("doctor")
+    sub.add_parser("digest").add_argument("file", type=Path)
+    audit = sub.add_parser("audit")
+    audit.add_argument("folder", type=Path)
+    audit.add_argument("--expect", required=True)
+    asset = sub.add_parser("intake")
+    asset.add_argument("file", type=Path)
+    asset.add_argument("--policy", required=True, type=Path)
+    asset.add_argument("--out", type=Path)
     f = sub.add_parser("freeze")
     f.add_argument("folder", type=Path)
     f.add_argument("--expect")
@@ -35,15 +45,37 @@ def run(argv):
         if name == "status":
             p.add_argument("--deep", action="store_true")
     a = parser.parse_args(argv)
+    if a.cmd == "digest":
+        from core.store import file_hash
+
+        file = path_checked(a.file)
+        need(file.is_file(), "regular file required")
+        return dict(sha256=file_hash(file), bytes=file.stat().st_size)
+    if a.cmd == "audit":
+        from core.intake import audit
+
+        return audit(a.folder, a.expect)
+    if a.cmd == "intake":
+        from core.intake import intake
+
+        return intake(a.file, a.policy, a.out)
     if a.cmd == "doctor":
-        from core.native import package
         import importlib.util as util
         import shutil
-        return dict(phase="M0", legacy_files=len(package()), schema_read=[2],
-                    python=sys.version.split()[0], modules={name:bool(util.find_spec(name))
-                    for name in ("numpy","scipy","PIL")},
-                    tools={name:bool(shutil.which(name)) for name in
-                           ("g++","clang++","ffmpeg","ffprobe")})
+
+        from core.native import package
+
+        return dict(
+            phase="M1",
+            intake=["VOX", "GLB"],
+            legacy_files=len(package()),
+            schema_read=[2],
+            python=sys.version.split()[0],
+            modules={name: bool(util.find_spec(name)) for name in ("numpy", "scipy", "PIL")},
+            tools={
+                name: bool(shutil.which(name)) for name in ("g++", "clang++", "ffmpeg", "ffprobe")
+            },
+        )
     if a.cmd == "freeze":
         folder = path_checked(a.folder)
         return Store(a.store, folder.name).freeze(folder, a.expect, a.budget)
@@ -57,10 +89,17 @@ def run(argv):
     if a.cmd == "verify":
         return state.verify(a.budget, a.against)
     rec = state.read(head["revision"], a.deep)
-    return dict(**head, source_sha256=rec["source_sha256"], files=len(rec["files"]),
-                object_check=a.deep, parent=rec["parent"], rgb_sha256=rec["rgb"]["sha256"],
-                frames=rec["rgb"]["frames"], rendered_frames=0,
-                worker_sha256=rec["environment"].get("worker_sha256"))
+    return dict(
+        **head,
+        source_sha256=rec["source_sha256"],
+        files=len(rec["files"]),
+        object_check=a.deep,
+        parent=rec["parent"],
+        rgb_sha256=rec["rgb"]["sha256"],
+        frames=rec["rgb"]["frames"],
+        rendered_frames=0,
+        worker_sha256=rec["environment"].get("worker_sha256"),
+    )
 
 
 if __name__ == "__main__":
