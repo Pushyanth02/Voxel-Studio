@@ -1,0 +1,31 @@
+{
+  "models": {
+    "wood": {
+      "unit": 0.08,
+      "pivot": [6,0,1],
+      "recipe": {
+        "op": "box",
+        "size": [12,9,2],
+        "color": "#D77638"
+      }
+    },
+    "stone": {
+      "unit": 0.08,
+      "pivot": [6,0,1],
+      "recipe": {
+        "op": "box",
+        "size": [12,9,2],
+        "color": "#C4BBBF"
+      }
+    },
+    "metal": {
+      "unit": 0.08,
+      "pivot": [6,0,1],
+      "recipe": {
+        "op": "box",
+        "size": [12,9,2],
+        "color": "#56AEC7"
+      }
+    }
+  }
+}

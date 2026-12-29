@@ -1,0 +1,100 @@
+[
+  {
+    "repository": "nieznanysprawiciel/VoxelRenderer",
+    "sha": "fcf8aa8105d37638a21bca87fa56e294314a9548",
+    "reference": "https://github.com/nieznanysprawiciel/VoxelRenderer/blob/fcf8aa8105d37638a21bca87fa56e294314a9548/Readme.md",
+    "licenseEvidence": "No detected license",
+    "integration": "Design reference"
+  },
+  {
+    "repository": "MissingDeadlines/iolite",
+    "sha": "01e50f7cf588c8af4527119ae6ee327a607859ec",
+    "reference": "https://github.com/MissingDeadlines/iolite/blob/01e50f7cf588c8af4527119ae6ee327a607859ec/README.md",
+    "licenseEvidence": "No license on main",
+    "integration": "Design reference"
+  },
+  {
+    "repository": "scallyw4g/bonsai",
+    "sha": "024c70b6b5460d1e67b67f70ec2c62413c77b77f",
+    "reference": "https://github.com/scallyw4g/bonsai/blob/024c70b6b5460d1e67b67f70ec2c62413c77b77f/readme.md",
+    "licenseEvidence": "WTFPL v2",
+    "integration": "Design reference"
+  },
+  {
+    "repository": "MihailRis/voxelcore",
+    "sha": "549e2919d87ae9bfbf852cc1efc464f356962bad",
+    "reference": "https://github.com/MihailRis/voxelcore/blob/549e2919d87ae9bfbf852cc1efc464f356962bad/vctest/main.cpp",
+    "licenseEvidence": "MPL-2.0",
+    "integration": "Build pattern"
+  },
+  {
+    "repository": "vengi-voxel/vengi",
+    "sha": "c632efb2c34537b3045c494455043ee44c3126df",
+    "reference": "https://github.com/vengi-voxel/vengi/blob/c632efb2c34537b3045c494455043ee44c3126df/docs/voxconvert/Examples.md",
+    "licenseEvidence": "MIT text in LICENSE",
+    "integration": "CLI integration"
+  },
+  {
+    "repository": "Hunternif/VoxelArchitecture",
+    "sha": "2654998466a3de0e5495498569dee4a316a32dd2",
+    "reference": "https://github.com/Hunternif/VoxelArchitecture/blob/2654998466a3de0e5495498569dee4a316a32dd2/core/src/test/kotlin/hunternif/voxarch/snapshot/BaseSnapshotTest.kt",
+    "licenseEvidence": "GPL v3 text with summary",
+    "integration": "Design and file exchange"
+  },
+  {
+    "repository": "wodend/voxgen",
+    "sha": "44689a1f44f75c274888ad7d8cb47f71a99debff",
+    "reference": "https://github.com/wodend/voxgen/blob/44689a1f44f75c274888ad7d8cb47f71a99debff/Cargo.toml",
+    "licenseEvidence": "MIT OR Apache-2.0 in Cargo.toml",
+    "integration": "Design and file exchange"
+  },
+  {
+    "repository": "weigert/territory",
+    "sha": "40d8e98b411c914e57aa08e17a4c79e03544186d",
+    "reference": "https://github.com/weigert/territory/blob/40d8e98b411c914e57aa08e17a4c79e03544186d/README.md",
+    "licenseEvidence": "No detected license",
+    "integration": "Design reference"
+  },
+  {
+    "repository": "Giochvanno/Automated-Video-Pipeline",
+    "sha": "8a9997098165bf52bc2b3332827e408178444fb1",
+    "reference": "https://github.com/Giochvanno/Automated-Video-Pipeline/blob/8a9997098165bf52bc2b3332827e408178444fb1/factoryvfx.py",
+    "licenseEvidence": "MIT",
+    "integration": "Workflow pattern"
+  },
+  {
+    "repository": "Takamasa045/tsugite",
+    "sha": "38ecf797559cfcda6b859b8474f20f8f5b4c6ea0",
+    "reference": "https://github.com/Takamasa045/tsugite/blob/38ecf797559cfcda6b859b8474f20f8f5b4c6ea0/src/productionControl/gateSubjects.ts",
+    "licenseEvidence": "MIT",
+    "integration": "Workflow pattern"
+  },
+  {
+    "repository": "calderbuild/agentcut",
+    "sha": "3954696a55fc67380dbddd0c3a928ac19eeeb946",
+    "reference": "https://github.com/calderbuild/agentcut/blob/3954696a55fc67380dbddd0c3a928ac19eeeb946/backend/pipeline.py",
+    "licenseEvidence": "MIT",
+    "integration": "Workflow pattern"
+  },
+  {
+    "repository": "unifirer/VoiceStudio",
+    "sha": "d5dd3c3e529dbaa1720753d9e0e46940ab5175c2",
+    "reference": "https://github.com/unifirer/VoiceStudio/blob/d5dd3c3e529dbaa1720753d9e0e46940ab5175c2/backend/api/routers/openai_compat.py",
+    "licenseEvidence": "AGPL-3.0",
+    "integration": "Optional service"
+  },
+  {
+    "repository": "thephiltacular/voice-ai-pipeline",
+    "sha": "660599012974ff1285c23a72db9acd6e0b0adc01",
+    "reference": "https://github.com/thephiltacular/voice-ai-pipeline/blob/660599012974ff1285c23a72db9acd6e0b0adc01/voice_ai_pipeline/tts.py",
+    "licenseEvidence": "MIT",
+    "integration": "Optional services"
+  },
+  {
+    "repository": "mediatechnologycenter/artificial-but-natural-voices-audio-processing",
+    "sha": "f18212ef90a681f9568da505666503d2e5aa2363",
+    "reference": "https://github.com/mediatechnologycenter/artificial-but-natural-voices-audio-processing/blob/f18212ef90a681f9568da505666503d2e5aa2363/process_audio.sh",
+    "licenseEvidence": "MIT",
+    "integration": "External preparation guide"
+  }
+]

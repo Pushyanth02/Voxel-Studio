@@ -1,0 +1,579 @@
+{
+  "studio": "5.0.0",
+  "machine": "x86_64",
+  "os": "Linux",
+  "python": "3.12.14",
+  "cpu_slots": 2,
+  "memory_limit_mib": 8192,
+  "fixture": "SignalQA, isolated copy of starter with three delivery caps",
+  "scope": "One technical run, synthetic review receipts, separate competing CPU workloads. Includes assembly and audit, excludes worker compilation, creative work and review time. Timing is illustrative. The publication metadata was subsequently updated for relative audit paths.",
+  "stages": {
+    "animatic": {
+      "state": "awaiting_review",
+      "seconds": 40.83,
+      "issues": [],
+      "variants": [
+        {
+          "aspect": "portrait",
+          "stage": "animatic",
+          "dimensions": [
+            270,
+            480
+          ],
+          "fps": 12,
+          "frames": 36,
+          "rendered_frames": 36,
+          "assembly_cached": false,
+          "video_sha256": "d8607b59a0ab5b182ba8e086b5cd3af8356f8cf0d213e809438957bc181882c0",
+          "bytes": 492500,
+          "maxMB": 1.4,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 173,
+              "resolve": 173
+            },
+            "peak_worker_mb": 173,
+            "concurrent_estimate_mb": 173,
+            "fits": true
+          },
+          "lufs": -15.9,
+          "true_peak_dbtp": -2.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 35"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 6.841
+          }
+        },
+        {
+          "aspect": "square",
+          "stage": "animatic",
+          "dimensions": [
+            270,
+            270
+          ],
+          "fps": 12,
+          "frames": 36,
+          "rendered_frames": 36,
+          "assembly_cached": false,
+          "video_sha256": "b1e56f057bfdad90246f17f72c6c15bd31edcf9ec85ae5ee617b448f5f52b872",
+          "bytes": 378402,
+          "maxMB": 1.2,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 168,
+              "resolve": 168
+            },
+            "peak_worker_mb": 168,
+            "concurrent_estimate_mb": 168,
+            "fits": true
+          },
+          "lufs": -15.9,
+          "true_peak_dbtp": -2.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 35"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 5.473
+          }
+        },
+        {
+          "aspect": "landscape",
+          "stage": "animatic",
+          "dimensions": [
+            480,
+            270
+          ],
+          "fps": 12,
+          "frames": 36,
+          "rendered_frames": 36,
+          "assembly_cached": false,
+          "video_sha256": "f252a800df3e17ace426fac645234feadba6cd84cc0b913da6f85a15687e72c5",
+          "bytes": 563520,
+          "maxMB": 1.5,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 173,
+              "resolve": 173
+            },
+            "peak_worker_mb": 173,
+            "concurrent_estimate_mb": 173,
+            "fits": true
+          },
+          "lufs": -15.9,
+          "true_peak_dbtp": -2.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 35"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 15.478
+          }
+        }
+      ]
+    },
+    "preview": {
+      "state": "awaiting_review",
+      "seconds": 158.32,
+      "issues": [],
+      "variants": [
+        {
+          "aspect": "portrait",
+          "stage": "preview",
+          "dimensions": [
+            540,
+            960
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 90,
+          "assembly_cached": false,
+          "video_sha256": "ddd035b5382650203db437183dd191fdf8760903c7f68d6a0740231dfd823c60",
+          "bytes": 1501274,
+          "maxMB": 1.4,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 211,
+              "resolve": 211
+            },
+            "peak_worker_mb": 211,
+            "concurrent_estimate_mb": 211,
+            "fits": true
+          },
+          "lufs": -15.9,
+          "true_peak_dbtp": -2.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 6.656
+          }
+        },
+        {
+          "aspect": "square",
+          "stage": "preview",
+          "dimensions": [
+            540,
+            540
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 90,
+          "assembly_cached": false,
+          "video_sha256": "6e0efb07b77ec7e17692ba3bc43d2f67d161ab87a199119e58ce7118f96d32f6",
+          "bytes": 1140970,
+          "maxMB": 1.2,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 193,
+              "resolve": 193
+            },
+            "peak_worker_mb": 193,
+            "concurrent_estimate_mb": 193,
+            "fits": true
+          },
+          "lufs": -15.9,
+          "true_peak_dbtp": -2.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 6.422
+          }
+        },
+        {
+          "aspect": "landscape",
+          "stage": "preview",
+          "dimensions": [
+            960,
+            540
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 90,
+          "assembly_cached": false,
+          "video_sha256": "42528de13763d78ead1eda3638a1ae1bf0e76b70149556f6e9d05202bec9fac2",
+          "bytes": 1822765,
+          "maxMB": 1.5,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 211,
+              "resolve": 211
+            },
+            "peak_worker_mb": 211,
+            "concurrent_estimate_mb": 211,
+            "fits": true
+          },
+          "lufs": -15.9,
+          "true_peak_dbtp": -2.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 13.643
+          }
+        }
+      ]
+    },
+    "compact": {
+      "state": "delivered",
+      "seconds": 282.09,
+      "issues": [],
+      "variants": [
+        {
+          "aspect": "portrait",
+          "stage": "compact",
+          "dimensions": [
+            720,
+            1280
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 90,
+          "assembly_cached": false,
+          "video_sha256": "d52ec28185bd77458295b0de2844f2db229a4b230b120bc0aa1743994252b71e",
+          "bytes": 1319920,
+          "maxMB": 1.4,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 243,
+              "resolve": 243
+            },
+            "peak_worker_mb": 243,
+            "concurrent_estimate_mb": 243,
+            "fits": true
+          },
+          "lufs": -16.1,
+          "true_peak_dbtp": -3.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 28.836
+          }
+        },
+        {
+          "aspect": "square",
+          "stage": "compact",
+          "dimensions": [
+            720,
+            720
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 90,
+          "assembly_cached": false,
+          "video_sha256": "ad05b6dfc8c796d3704e1fe625ad270ebf26235d7ee98e263130bb0d17576e4b",
+          "bytes": 1119671,
+          "maxMB": 1.2,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 211,
+              "resolve": 211
+            },
+            "peak_worker_mb": 211,
+            "concurrent_estimate_mb": 211,
+            "fits": true
+          },
+          "lufs": -16.1,
+          "true_peak_dbtp": -3.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 39.003
+          }
+        },
+        {
+          "aspect": "landscape",
+          "stage": "compact",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 90,
+          "assembly_cached": false,
+          "video_sha256": "dc8abccf9c71fd7d5322a98ed828522decedd98ba724c77d5bba50b13d2ddf4d",
+          "bytes": 1413765,
+          "maxMB": 1.5,
+          "schedule": {
+            "backend": "cpu",
+            "cpu_slots": 2,
+            "requested_workers": 8,
+            "workers": 1,
+            "threads_per_worker": 2,
+            "memory_budget_mb": 320,
+            "per_shot_mb": {
+              "approach": 243,
+              "resolve": 243
+            },
+            "peak_worker_mb": 243,
+            "concurrent_estimate_mb": 243,
+            "fits": true
+          },
+          "lufs": -16.1,
+          "true_peak_dbtp": -3.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ],
+          "stage_seconds": {
+            "assembly_and_audit": 96.998
+          }
+        }
+      ]
+    },
+    "reuse": {
+      "state": "delivered",
+      "seconds": 14.58,
+      "issues": [],
+      "variants": [
+        {
+          "aspect": "portrait",
+          "stage": "compact",
+          "dimensions": [
+            720,
+            1280
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 0,
+          "assembly_cached": true,
+          "video_sha256": "d52ec28185bd77458295b0de2844f2db229a4b230b120bc0aa1743994252b71e",
+          "bytes": 1319920,
+          "maxMB": 1.4,
+          "lufs": -16.1,
+          "true_peak_dbtp": -3.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ]
+        },
+        {
+          "aspect": "square",
+          "stage": "compact",
+          "dimensions": [
+            720,
+            720
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 0,
+          "assembly_cached": true,
+          "video_sha256": "ad05b6dfc8c796d3704e1fe625ad270ebf26235d7ee98e263130bb0d17576e4b",
+          "bytes": 1119671,
+          "maxMB": 1.2,
+          "lufs": -16.1,
+          "true_peak_dbtp": -3.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ]
+        },
+        {
+          "aspect": "landscape",
+          "stage": "compact",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "fps": 30,
+          "frames": 90,
+          "rendered_frames": 0,
+          "assembly_cached": true,
+          "video_sha256": "dc8abccf9c71fd7d5322a98ed828522decedd98ba724c77d5bba50b13d2ddf4d",
+          "bytes": 1413765,
+          "maxMB": 1.5,
+          "lufs": -16.1,
+          "true_peak_dbtp": -3.4,
+          "flags": [],
+          "planned_findings": [
+            "resolve fade to black at frame 89"
+          ]
+        }
+      ]
+    }
+  },
+  "workspace_commands": [
+    {
+      "command": "doctor",
+      "seconds": 13.494,
+      "state": "ready",
+      "next": "inspect",
+      "rendered_frames": null
+    },
+    {
+      "command": "inspect -p starter",
+      "seconds": 0.353,
+      "state": "inspected",
+      "next": "validate",
+      "rendered_frames": null
+    },
+    {
+      "command": "inspect -p catch",
+      "seconds": 0.293,
+      "state": "inspected",
+      "next": "validate",
+      "rendered_frames": null
+    },
+    {
+      "command": "checkpoint -p starter",
+      "seconds": 0.613,
+      "state": "checked",
+      "next": "inspect",
+      "rendered_frames": null
+    },
+    {
+      "command": "apply -p starter --file edit50.json --expect e1cdd0cd4281c2b238758725fdc374bb58b28443cdf2bfe4a0331b5512c5655b",
+      "seconds": 100.697,
+      "state": "checked",
+      "next": "board",
+      "rendered_frames": null
+    },
+    {
+      "command": "apply -p starter --file edit50.json --expect e1cdd0cd4281c2b238758725fdc374bb58b28443cdf2bfe4a0331b5512c5655b",
+      "seconds": 0.729,
+      "state": "stale_source",
+      "next": "inspect",
+      "rendered_frames": null
+    },
+    {
+      "command": "rollback -p catch --expect c076917aa8b2e24f9411bfaa0d36651015f134c67b3711b57448a2b84f8b864b --checkpoint e1cdd0cd4281c2b238758725fdc374bb58b28443cdf2bfe4a0331b5512c5655b",
+      "seconds": 0.313,
+      "state": "error",
+      "next": null,
+      "rendered_frames": null
+    },
+    {
+      "command": "inspect -p catch",
+      "seconds": 0.441,
+      "state": "inspected",
+      "next": "validate",
+      "rendered_frames": null
+    },
+    {
+      "command": "rollback -p starter --expect 3ee06f1b868db877c4d0ddace9b589e63ffa1d1c5126e5cb5c8140dc3b23e8f9 --checkpoint e1cdd0cd4281c2b238758725fdc374bb58b28443cdf2bfe4a0331b5512c5655b",
+      "seconds": 0.302,
+      "state": "checked",
+      "next": "inspect",
+      "rendered_frames": null
+    },
+    {
+      "command": "checkpoints -p starter",
+      "seconds": 0.829,
+      "state": "checked",
+      "next": "inspect",
+      "rendered_frames": null
+    },
+    {
+      "command": "produce -p starter --profile compact",
+      "seconds": 18.579,
+      "state": "error",
+      "next": null,
+      "rendered_frames": null
+    },
+    {
+      "command": "produce -p starter --workers 8 --memory-mb 256 --profile adaptive --aspects portrait square landscape --strict --expect e1cdd0cd4281c2b238758725fdc374bb58b28443cdf2bfe4a0331b5512c5655b --budget 20",
+      "seconds": 36.232,
+      "state": "render_needed",
+      "next": "produce",
+      "rendered_frames": 19
+    },
+    {
+      "command": "produce -p starter --workers 8 --memory-mb 256 --profile adaptive --aspects portrait square landscape --strict --expect e1cdd0cd4281c2b238758725fdc374bb58b28443cdf2bfe4a0331b5512c5655b --budget 89",
+      "seconds": 106.976,
+      "state": "checked",
+      "next": "view_draft",
+      "rendered_frames": 89
+    },
+    {
+      "command": "produce -p starter --workers 8 --memory-mb 256 --profile adaptive --aspects portrait square landscape --strict --expect e1cdd0cd4281c2b238758725fdc374bb58b28443cdf2bfe4a0331b5512c5655b --budget 0",
+      "seconds": 37.016,
+      "state": "checked",
+      "next": "view_draft",
+      "rendered_frames": 0
+    },
+    {
+      "command": "inspect -p starter",
+      "seconds": 1.407,
+      "state": "inspected",
+      "next": "validate",
+      "rendered_frames": null
+    }
+  ],
+  "tests": {
+    "suite": "full rerun after portable audit fix",
+    "new_checks": 30,
+    "forced_process_exits": [
+      "before source directory commit",
+      "after source directory commit"
+    ],
+    "board_widths": [
+      320,
+      390,
+      960,
+      1440
+    ],
+    "total": 288,
+    "passed": 286,
+    "skipped": 2,
+    "seconds": 65.858
+  }
+}

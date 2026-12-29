@@ -1,0 +1,27 @@
+{
+  "cast": {
+    "challenger": {
+      "type": "actor",
+      "rig": "nico"
+    }
+  },
+  "models": {
+    "buckler": {
+      "unit": 0.025,
+      "pivot": [
+        1,
+        8,
+        16
+      ],
+      "recipe": {
+        "op": "box",
+        "size": [
+          2,
+          17,
+          33
+        ],
+        "color": "#AC7632"
+      }
+    }
+  }
+}

@@ -1,0 +1,183 @@
+[
+  {
+    "id": "pine_tree",
+    "file": "pine_tree.vox",
+    "biomes": [
+      "valley_breach",
+      "cottage_village"
+    ],
+    "size": [
+      10,
+      10,
+      14
+    ],
+    "voxels": 356,
+    "recommendedScale": 0.22
+  },
+  {
+    "id": "ruined_pillar",
+    "file": "ruined_pillar.vox",
+    "biomes": [
+      "valley_breach",
+      "vault_ceremony"
+    ],
+    "size": [
+      6,
+      6,
+      14
+    ],
+    "voxels": 240,
+    "recommendedScale": 0.24
+  },
+  {
+    "id": "weapon_rack",
+    "file": "weapon_rack.vox",
+    "biomes": [
+      "academy_guild"
+    ],
+    "size": [
+      8,
+      4,
+      9
+    ],
+    "voxels": 74,
+    "recommendedScale": 0.16
+  },
+  {
+    "id": "barrel",
+    "file": "barrel.vox",
+    "biomes": [
+      "cottage_village",
+      "academy_guild",
+      "valley_breach"
+    ],
+    "size": [
+      6,
+      6,
+      6
+    ],
+    "voxels": 96,
+    "recommendedScale": 0.14
+  },
+  {
+    "id": "crate",
+    "file": "crate.vox",
+    "biomes": [
+      "cottage_village",
+      "academy_guild"
+    ],
+    "size": [
+      6,
+      6,
+      6
+    ],
+    "voxels": 216,
+    "recommendedScale": 0.15
+  },
+  {
+    "id": "torch_sconce",
+    "file": "torch_sconce.vox",
+    "biomes": [
+      "vault_ceremony",
+      "academy_guild"
+    ],
+    "size": [
+      4,
+      4,
+      9
+    ],
+    "voxels": 36,
+    "recommendedScale": 0.12
+  },
+  {
+    "id": "banner_tall",
+    "file": "banner_tall.vox",
+    "biomes": [
+      "academy_guild",
+      "vault_ceremony"
+    ],
+    "size": [
+      6,
+      3,
+      12
+    ],
+    "voxels": 46,
+    "recommendedScale": 0.22
+  },
+  {
+    "id": "bookshelf",
+    "file": "bookshelf.vox",
+    "biomes": [
+      "cottage_village",
+      "academy_guild"
+    ],
+    "size": [
+      8,
+      4,
+      10
+    ],
+    "voxels": 320,
+    "recommendedScale": 0.18
+  },
+  {
+    "id": "boulder",
+    "file": "boulder.vox",
+    "biomes": [
+      "valley_breach",
+      "cottage_village"
+    ],
+    "size": [
+      8,
+      7,
+      5
+    ],
+    "voxels": 132,
+    "recommendedScale": 0.22
+  },
+  {
+    "id": "crystal_shard",
+    "file": "crystal_shard.vox",
+    "biomes": [
+      "vault_ceremony",
+      "valley_breach"
+    ],
+    "size": [
+      5,
+      5,
+      8
+    ],
+    "voxels": 48,
+    "recommendedScale": 0.18
+  },
+  {
+    "id": "stone_arch",
+    "file": "stone_arch.vox",
+    "biomes": [
+      "valley_breach",
+      "vault_ceremony",
+      "academy_guild"
+    ],
+    "size": [
+      10,
+      3,
+      12
+    ],
+    "voxels": 198,
+    "recommendedScale": 0.28
+  },
+  {
+    "id": "lantern_post",
+    "file": "lantern_post.vox",
+    "biomes": [
+      "cottage_village",
+      "valley_breach"
+    ],
+    "size": [
+      6,
+      4,
+      11
+    ],
+    "voxels": 52,
+    "recommendedScale": 0.2
+  }
+]

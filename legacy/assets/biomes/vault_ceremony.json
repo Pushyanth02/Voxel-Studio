@@ -1,0 +1,16 @@
+{
+  "heroCenter": [0.0, -0.5],
+  "heroClearRadius": 2.2,
+  "cameraCorridorRadius": 0.75,
+  "desaturate": 0.28,
+  "anchors": [
+    {"kind": "stone_balustrade", "pos": [-3.4, 0.0, -3.6], "yaw": 0.22, "scale": 1.0},
+    {"kind": "stone_balustrade", "pos": [3.4, 0.0, -3.6], "yaw": -0.22, "scale": 1.0},
+    {"kind": "banner_tall", "pos": [-4.0, 0.5, -2.2], "yaw": 1.57, "scale": 1.08},
+    {"kind": "banner_tall", "pos": [4.0, 0.5, -2.2], "yaw": -1.57, "scale": 1.08},
+    {"kind": "ruined_pillar", "pos": [-3.9, 0.0, -3.9], "yaw": 0.0, "scale": 1.1}
+  ],
+  "scatter": [
+    {"kind": "crowd_silhouette", "count": 8, "x": [-3.8, 3.8], "z": [1.8, 3.8], "minSep": 0.85, "scale": [0.92, 1.06]}
+  ]
+}

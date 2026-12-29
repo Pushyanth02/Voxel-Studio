@@ -1,0 +1,150 @@
+{
+  "v41": {
+    "worker": "df477bb6a7ea97ba91cf163ecad8401325c3e8bc115aecd81ca80708e2941cbe",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "native_720p_release": {
+      "seconds": [
+        11.28917,
+        9.2573,
+        8.94595
+      ],
+      "median": 9.2573
+    },
+    "rgb_sha256": "25766277a6938b880dbe1d67ea400ea27ad3c0fcb97a32ba893c75f48451f48a",
+    "audit_10_pairs": {
+      "seconds": [
+        1.03298,
+        0.99823,
+        1.90079
+      ],
+      "median": 1.03298
+    },
+    "metrics": [
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.097,
+        "mean_edge": 4.65
+      },
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.098,
+        "mean_edge": 2.94
+      },
+      0
+    ],
+    "plan_cold": {
+      "seconds": [
+        0.48647
+      ],
+      "median": 0.48647
+    },
+    "plan_warm": {
+      "seconds": [
+        0.3924,
+        0.44876,
+        0.39353
+      ],
+      "median": 0.39353
+    },
+    "render_cold": {
+      "seconds": [
+        4.16286
+      ],
+      "median": 4.16286
+    },
+    "render_warm": {
+      "seconds": [
+        0.68007,
+        0.73939,
+        0.66352
+      ],
+      "median": 0.68007
+    },
+    "clips": [
+      "f4ee9eaf0810ae983e7bdf2c5b652446c31a59c7230afdae6b4cd932197b2132",
+      "eb74c03285a9dc7628dd34c285fd5ac0573a2050b47c9035d29a2aadf434b925",
+      "e9176239da035fa29d3085580d95b6be63c91fad3d3c6e9295db6e2c92e368a0"
+    ]
+  },
+  "v42": {
+    "worker": "729f64251d43263b8cf30f1d1c2eb68fad1277cd7d4265b7151c66563aa7fb1a",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "native_720p_release": {
+      "seconds": [
+        7.76733,
+        7.02057,
+        9.24329
+      ],
+      "median": 7.76733
+    },
+    "rgb_sha256": "25766277a6938b880dbe1d67ea400ea27ad3c0fcb97a32ba893c75f48451f48a",
+    "audit_10_pairs": {
+      "seconds": [
+        0.04149,
+        0.05452,
+        0.07547
+      ],
+      "median": 0.05452
+    },
+    "metrics": [
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.097,
+        "mean_edge": 4.65
+      },
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.098,
+        "mean_edge": 2.94
+      },
+      0
+    ],
+    "plan_cold": {
+      "seconds": [
+        0.41767
+      ],
+      "median": 0.41767
+    },
+    "plan_warm": {
+      "seconds": [
+        0.33889,
+        0.2785,
+        0.17177
+      ],
+      "median": 0.2785
+    },
+    "render_cold": {
+      "seconds": [
+        3.71137
+      ],
+      "median": 3.71137
+    },
+    "render_warm": {
+      "seconds": [
+        0.14863,
+        0.15916,
+        0.22472
+      ],
+      "median": 0.15916
+    },
+    "clips": [
+      "f4ee9eaf0810ae983e7bdf2c5b652446c31a59c7230afdae6b4cd932197b2132",
+      "eb74c03285a9dc7628dd34c285fd5ac0573a2050b47c9035d29a2aadf434b925",
+      "e9176239da035fa29d3085580d95b6be63c91fad3d3c6e9295db6e2c92e368a0"
+    ]
+  }
+}

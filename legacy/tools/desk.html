@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Studio 5.0 • Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 4vw 3rem;max-width:1600px;background:#121318;color:#faf6ef;font:16px/1.45 system-ui,sans-serif;--accent:#fdb56b;--soft:#aaafb9;--rule:#34343c}header,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid var(--rule);margin-bottom:22px}header b{font-size:19px;letter-spacing:-.5px}header i{padding-right:6px;color:var(--accent)}a{color:inherit;text-decoration:none}a:hover{color:var(--accent)}small,nav,summary,code{font-size:13px;color:var(--soft)}small{display:block;letter-spacing:.09em;font-weight:600;font-size:11px;text-transform:uppercase}h1{font-size:clamp(26px,3.2vw,47px);margin:0 0 19px;letter-spacing:-.045em}main{display:grid;grid-template-columns:minmax(245px,30%) minmax(240px,1fr) minmax(265px,32%);gap:2.2vw}video{width:100%;max-height:72vh;aspect-ratio:auto;background:black;border-radius:9px;display:block;margin:0 auto}button{background:#24252d;border:1px solid var(--rule);font:inherit;font-size:13px;padding:8px 13px;color:inherit;cursor:pointer;border-radius:7px}button:hover{background:#3a3741}button[aria-current=true]{border-color:var(--accent);background:#372a24}button:focus-visible{outline:2px solid var(--accent)}#list{overflow:auto;max-height:72vh;scrollbar-width:thin}#list button{display:grid;width:100%;grid-template-columns:38px 1fr;align-items:start;gap:10px;margin:0 0 6px;text-align:left;padding:13px 12px;font-size:14px}time{font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);line-height:21px}h2{font-size:24px;margin:6px 0 16px;line-height:1.24;letter-spacing:-.025em}h3{font-size:15px;margin:0 0 10px}p{font-size:15px;margin:4px 0 13px}aside{border-left:1px solid var(--rule);padding-left:2vw}aside small,section small{color:var(--accent)}section{border-top:1px solid var(--rule);padding:16px 0 10px;margin-top:12px}blockquote{font-size:21px;margin:8px 0;line-height:1.27}section p{color:#c5c5ce;font-size:14px}code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:8px}#take button{margin-right:6px}#take button.chosen,#play{background:var(--accent);color:#211408;font-weight:650}summary{cursor:pointer}details{margin:15px 0}#qc{padding:13px 0;color:#b5dece;font-size:13px}#qc.warn{color:var(--accent)}#review{margin-top:10px}#note{width:100%;margin-top:8px;border-radius:6px;background:#191a20;color:inherit;border:1px solid var(--rule);padding:10px;font:inherit;font-size:14px}
+@media(max-width:900px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;border:0;padding:16px 0}}@media(max-width:550px){main{display:flex;flex-direction:column}video{max-height:57vh}#list{max-height:175px}header{margin-bottom:12px;padding:12px 0}nav{font-size:12px}h1{margin-bottom:10px}aside{order:3}}
+body{background:#101218;--accent:#ffbd76;--rule:#30333f;--soft:#b2b7c7;max-width:1500px}
+header{padding:18px 0;margin-bottom:24px}h1{font-size:clamp(26px,3vw,39px);margin-bottom:14px}
+header i{display:inline-block;width:16px;height:16px;background:#ffbc73;box-shadow:6px -6px #ffe0b6;vertical-align:middle;margin:0 13px 4px 0}
+main{grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr);gap:20px 30px;align-items:start}
+aside{grid-column:2;grid-row:1/3;background:#191c25;border:1px solid var(--rule);border-radius:15px;padding:22px}
+#cuts{min-width:0;grid-row:2}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;max-height:45vh;padding-right:3px}
+#list button{display:block;margin:0;padding:6px 6px 11px;overflow:hidden;align-self:stretch;background:#191c25}
+#list button[aria-current=true]{border-color:var(--accent);background:#302621}
+#list span,#list time{display:block;padding:2px 5px}#list span{line-height:1.28;font-size:13px}
+img{display:block;width:100%;object-fit:contain;background:#0c0c10;border-radius:5px}
+#list img{aspect-ratio:16/9;margin-bottom:5px}
+#strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 14px}
+#strip button{padding:3px;color:#d9dcea;font:12px/1.8 system-ui}
+#strip img{margin-bottom:2px;max-height:138px}
+#meta,#budget{font-size:13px;color:#9cd6cb;margin:0 0 14px}
+#budget{margin:0}#qc{border-top:1px solid var(--rule);padding-bottom:0;overflow-wrap:anywhere}
+#qc details{margin:6px 0}#cmd{font-size:12px}#frame,time{font-variant-numeric:tabular-nums}
+#cuts .flex{margin-bottom:10px}
+body.portrait main{grid-template-columns:minmax(260px,1fr) minmax(180px,.66fr) minmax(275px,1fr)}
+body.portrait #cuts{grid-column:2;grid-row:1}body.portrait aside{grid-column:3}
+body.portrait #list{max-height:75vh}body.portrait #list img{aspect-ratio:1/1}
+@media(max-width:950px){main,body.portrait main{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:16px}
+aside,body.portrait aside{grid-column:2;grid-row:1/3;padding:16px}body.portrait #cuts{grid-row:2;grid-column:1}}
+@media(max-width:720px){main,body.portrait main{display:flex;flex-direction:column}main>*{width:100%}
+#list,body.portrait #list{max-height:210px;grid-template-columns:repeat(2,minmax(0,1fr))}button{padding:8px}#review{gap:4px}aside{order:3}header{margin-bottom:15px}nav{font-size:12px}}
+#continuity{padding:12px 14px;background:#10151e;border-radius:9px;overflow-wrap:anywhere}
+#continuity strong{font-size:13px;color:#9cd6cb}
+#continuity div{font-size:13px;color:#dedfeb;margin-top:5px}
+#continuity b{color:var(--accent);font-weight:500}
+</style>
+<header><b><i></i>Voxel Studio <span style="color:var(--accent)">5.0</span></b><nav><a href="resolved.json">Timeline ↗</a> · <a href="dialogue.srt" download>Save captions ↓</a></nav></header>
+<small id="spec"></small><h1 id="title"></h1>
+<main>
+<div><video id="film" controls playsinline preload="auto"></video><div id="review" class="flex"><button id="play">Play shot</button><button id="back" aria-label="Previous frame">−1 frame</button><button id="next" aria-label="Next frame">+1 frame</button></div><div class="flex" style="margin:12px 0"><label>Speed <select id="speed" style="color:inherit;background:#20242c;border:1px solid #565967;border-radius:6px;padding:5px"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label><span id="frame"></span><a id="save" download>Save MP4 ↓</a></div><div id="qc"></div></div>
+<div id="cuts"><div class="flex"><small>Shot list</small><span id="budget"></span></div><div id="list"></div></div>
+<aside><small id="counter"></small><h2 id="action"></h2><div id="meta"></div>
+<div id="strip"></div><small>Cause</small><p id="cause"></p><small>Reaction</small><p id="reaction"></p><div id="proof"></div>
+<div id="continuity" hidden></div>
+<details><summary>State after the cut</summary><code id="state"></code></details><div id="take"></div>
+<section><label for="note"><small>Shot feedback</small></label><input id="note" placeholder="Type a note for the next render"><code id="cmd"></code></section></aside>
+</main>
+<script>
+const d=__JSON__,m=d.metrics,$=id=>document.getElementById(id),v=$('film'),rows=[],notes=new Map(),voice=new Audio()
+let current=-1,stop=null
+document.title=d.title+' • Voxel Studio'
+$('title').textContent=d.title
+$('spec').textContent=d.profile+'   /   '+m.width+' × '+m.height+'   /   '+m.fps+' fps   /   '+m.frames+' frames'
+$('qc').textContent=m.lufs+' LUFS   ·   '+m.true_peak_dbtp+' dBTP   ·   '+(m.flags.join(' · ')||'No automatic flags')
+if(m.flags.length)$('qc').className='warn'
+document.body.classList.toggle('portrait',m.height>m.width)
+$('budget').textContent=d.shots.filter(s=>s.cached).length+' / '+d.shots.length+' cached'+(d.cap?'   ·   '+d.cap+' MB target':'')
+if(d.planned.length){
+ const details=add($('qc'),'details','')
+ add(details,'summary','Planned fades, holds or blanks · '+d.planned.length)
+ for(const item of d.planned)add(details,'p',item)
+}
+if(Object.keys(d.timings).length){
+ const details=add($('qc'),'details','')
+ add(details,'summary','Stage timings')
+ for(const [name,seconds] of Object.entries(d.timings)){
+  const row=add(details,'div','')
+  row.className='flex'
+  add(row,'span',name.replaceAll('_',' '))
+  add(row,'time',seconds.toFixed(2)+' s')
+ }
+}
+function add(parent,tag,text){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function update(){
+ const s=d.shots[current],note=$('note').value;notes.set(current,note)
+ $('cmd').textContent=note?'Run from the project root in Bash\npython studio.py feedback -p '+d.project+' --shot '+s.id+" --note '"+note.replaceAll("'","'\\''")+"'":'Notes stay on this page until you run the command.'
+}
+$('note').oninput=update
+function select(i){
+ if(i===current)return
+ current=i
+ rows.forEach((r,j)=>r.setAttribute('aria-current',i===j))
+ const s=d.shots[i]
+ $('counter').textContent='Shot '+(i+1)+' / '+rows.length+'   ·   '+s.id+'   ·   '+(s.end-s.start).toFixed(2)+' s'
+ for(const k of ['action','cause','reaction'])$(k).textContent=s[k]
+ $('meta').textContent=[s.look+' look',s.protected.length?'Face check · '+s.protected.join(', '):'',s.flags.length?s.flags.length+' to review':''].filter(Boolean).join('   /   ')
+ if(s.environment){
+  const env=s.environment
+  const light=typeof env.lighting==='string'?env.lighting:env.lighting.keys.map(k=>k[1]).join(' → ')
+  $('meta').textContent+='   /   '+light+'   ·   '+env.walkers+' walkers   ·   '+env.particles+' particles'
+ }
+ $('strip').replaceChildren()
+ for(const still of s.stills){
+  const btn=add($('strip'),'button','')
+  const img=add(btn,'img','');img.src='data:image/jpeg;base64,'+still.jpeg;img.alt=''
+  add(btn,'span','Frame '+still.frame)
+  btn.onclick=()=>{voice.pause();v.pause();stop=null;v.currentTime=still.frame/m.fps+.001}
+ }
+ $('proof').replaceChildren()
+ for(const proof of s.evidence){
+  const button=add($('proof'),'button','Inspect frame '+proof.frame+'  ·  '+Object.values(proof.fact).join(', '))
+  button.onclick=()=>{voice.pause();v.pause();stop=null;v.currentTime=proof.frame/m.fps+.001}
+ }
+ if(s.visual){
+  for(const issue of s.visual.issues){
+   const button=add($('proof'),'button',issue.code.replaceAll('_',' ')+' · '+issue.subject+' · frame '+issue.first)
+   button.onclick=()=>{v.pause();stop=null;v.currentTime=issue.first/m.fps+.001}
+  }
+  for(const hit of s.visual.impacts){
+   const button=add($('proof'),'button','Impact · '+hit.id+' · frame '+hit.frame)
+   button.onclick=()=>{v.pause();stop=null;v.currentTime=hit.frame/m.fps+.001}
+  }
+ }
+ const panel=$('continuity')
+ panel.replaceChildren()
+ panel.hidden=!s.world
+ if(s.world){
+  const w=s.world
+  add(panel,'strong',w.room ? 'Room · '+w.room+'   /   '+w.layout.slice(0,8) : 'Continuity')
+  for(const [name,state] of Object.entries(w.state)){
+   const parts=[]
+   if(state.owner)parts.push('held by '+state.owner.join(' · '))
+   else if(state.room)parts.push('in '+state.room)
+   if(state.visible===false)parts.push('hidden')
+   if(state.costume)parts.push(state.costume)
+   if(state.damage!=null)parts.push(Math.round(state.damage*100)+'% damage')
+   if(state.pos)parts.push('placed')
+   if(!parts.length)continue
+   const line=add(panel,'div','')
+   add(line,'b',name+'  ')
+   line.append(parts.join(' · '))
+  }
+ }
+ $('state').textContent=JSON.stringify(s.world ? {story:s.state,...s.world} : s.state,null,2)
+ $('note').value=notes.get(i)||'';update()
+ $('take').replaceChildren()
+ for(const c of s.cues){
+  const wrap=add($('take'),'section','')
+  add(wrap,'small',c.actor+'   /   Dry takes')
+  add(wrap,'blockquote','“'+c.words+'”');add(wrap,'p',c.direction)
+  if(c.performance?.note)add(wrap,'p',c.performance.note)
+  if(c.sound_check){
+   const a=c.sound_check
+   add(wrap,'p',(a.timed?'Word timing':'Estimated timing')+' · '+a.margin_db.toFixed(1)+' dB margin · '+(a.codes.join(', ')||'Signal present'))
+   const play=add(wrap,'button','▶ In mix')
+   play.onclick=()=>{voice.pause();v.currentTime=c.start/48000;stop=c.end/48000;v.play()}
+  }
+  for(const k of c.options){
+   const b=add(wrap,'button','▶ Take '+k+(c.take===k?' ✓':''))
+   if(c.take===k)b.className='chosen'
+   b.onclick=()=>{v.pause();voice.src='../../projects/'+d.project+'/takes/'+c.key+k+'.wav';voice.play()}
+  }
+ }
+ if(!s.cues.length)add($('take'),'section','No dialogue in this shot.')
+ const r=rows[i],box=$('list'),y=r.offsetTop-rows[0].offsetTop
+ if(y<box.scrollTop||y+r.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,y-60)
+}
+d.shots.forEach((s,i)=>{
+ const b=add($('list'),'button','')
+ const still=s.stills[Math.floor(s.stills.length/2)]
+ if(still){const img=add(b,'img','');img.src='data:image/jpeg;base64,'+still.jpeg;img.alt=''}
+ add(b,'time',String(i+1).padStart(2,'0')+'   /   '+s.start.toFixed(2)+' s'+(s.flags.length?'   ·   Review':''))
+ add(b,'span',s.action)
+ rows.push(b);b.onclick=()=>{voice.pause();v.pause();stop=null;select(i);v.currentTime=s.start+.001}
+})
+$('speed').onchange=()=>{v.playbackRate=Number($('speed').value)}
+$('save').href=d.video
+$('save').textContent='Save MP4 · '+(d.bytes/1000000).toFixed(2)+' MB ↓'
+select(0);v.src=d.video
+v.onloadedmetadata=()=>{if(!v.currentTime)v.currentTime=.025}
+v.onplay=()=>voice.pause()
+$('play').onclick=()=>{const s=d.shots[current];stop=s.end;v.currentTime=s.start+.001;v.play()}
+for(const [btn,step] of [['back',-1],['next',1]])$(btn).onclick=()=>{v.pause();stop=null;v.currentTime=Math.min(m.frames-1,Math.max(0,Math.floor(v.currentTime*m.fps+.001)+step))/m.fps+.001}
+function tick(){
+ const frame=Math.max(0,Math.min(m.frames-1,Math.floor(v.currentTime*m.fps+.001)))
+ const stamp='Frame '+frame+' · '+(frame/m.fps).toFixed(3)+' s'
+ if($('frame').textContent!==stamp)$('frame').textContent=stamp
+ if(stop!==null && v.currentTime>=stop){v.pause();v.currentTime=stop-.5/m.fps;stop=null}
+ if(!v.seeking){let i=d.shots.findIndex(s=>s.end>v.currentTime);select(i<0?rows.length-1:i)}
+ requestAnimationFrame(tick)
+}
+tick()
+</script></html>

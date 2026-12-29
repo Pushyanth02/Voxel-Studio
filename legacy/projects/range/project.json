@@ -1,0 +1,123 @@
+{
+  "version": 2,
+  "id": "range",
+  "title": "The range",
+  "set": "home",
+  "aspect": "landscape",
+  "delivery": "compact",
+  "supersample": 2,
+  "initial": {},
+  "objects": {
+    "archer": {
+      "type": "actor",
+      "rig": "archer",
+      "rightLocal": [
+        0.568,
+        0.94,
+        0.304
+      ],
+      "leftLocal": [
+        -0.1,
+        0.94,
+        0.304
+      ],
+      "yaw": 0.34
+    },
+    "bow": {
+      "type": "frostbow",
+      "draw": [
+        [
+          0,
+          0.58
+        ],
+        [
+          0.63,
+          1
+        ],
+        [
+          0.73,
+          1
+        ],
+        [
+          0.84,
+          0
+        ],
+        [
+          1.5,
+          0
+        ]
+      ],
+      "scale": 1.0,
+      "power": 0.42
+    }
+  },
+  "attachments": {
+    "bow": [
+      "archer",
+      "right"
+    ]
+  },
+  "secondGrip": {
+    "bow": "nock"
+  },
+  "shots": [
+    {
+      "id": "draw",
+      "cause": "The target rises.",
+      "action": "Draw the string.",
+      "reaction": "Release on the signal.",
+      "requires": {},
+      "effects": {},
+      "end": 1.5,
+      "protectFaces": [
+        "archer"
+      ],
+      "direct": {
+        "path": [
+          [
+            0,
+            -22,
+            4,
+            3.9,
+            2.24,
+            0,
+            0.25,
+            0.89,
+            0
+          ],
+          [
+            1,
+            -17,
+            3,
+            3.7,
+            2.1,
+            0,
+            0.25,
+            0.89,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "sounds": [
+    {
+      "type": "whoosh",
+      "at": 0.75
+    },
+    {
+      "type": "impact",
+      "at": 1.12,
+      "gain": 0.65
+    }
+  ],
+  "flights": [
+    {
+      "id": "bolt",
+      "bow": "bow",
+      "at": 0.75,
+      "speed": 8.4,
+      "end": 1.12
+    }
+  ]
+}

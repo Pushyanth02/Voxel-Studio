@@ -1,0 +1,132 @@
+{
+  "paired44": {
+    "reference": {
+      "worker": "63fa6582721cd11fe02e149bcc203f78c2df580e8b834e56f5fbeb77b9745a55",
+      "wall": [
+        3.76299,
+        4.68948,
+        3.8884,
+        3.87244
+      ],
+      "cpu": [
+        3.36497,
+        4.49727,
+        3.81983,
+        3.6881
+      ],
+      "median_wall": 3.88042,
+      "median_cpu": 3.753965
+    },
+    "current": {
+      "worker": "b9283bf399de28b33144cce6dabcb5d364dc32c7e33dbf5882628681a0ba8a5b",
+      "wall": [
+        4.56021,
+        3.298,
+        4.04825,
+        4.52286
+      ],
+      "cpu": [
+        4.25232,
+        3.08373,
+        3.99129,
+        4.31796
+      ],
+      "median_wall": 4.2855550000000004,
+      "median_cpu": 4.121805
+    },
+    "rgb_sha256": "37479223a21765b9048560ca44221231b00450b8ab203521264c2363b0b0cf94"
+  },
+  "paired44b": {
+    "reference": {
+      "worker": "63fa6582721cd11fe02e149bcc203f78c2df580e8b834e56f5fbeb77b9745a55",
+      "wall": [
+        4.84838,
+        3.71996,
+        2.92855,
+        3.38887
+      ],
+      "cpu": [
+        3.94271,
+        3.62618,
+        2.83115,
+        3.35026
+      ],
+      "median_wall": 3.5544149999999997,
+      "median_cpu": 3.48822
+    },
+    "current": {
+      "worker": "b9283bf399de28b33144cce6dabcb5d364dc32c7e33dbf5882628681a0ba8a5b",
+      "wall": [
+        4.27022,
+        4.8772,
+        3.06949,
+        3.27844
+      ],
+      "cpu": [
+        4.03953,
+        4.64348,
+        2.99278,
+        3.23079
+      ],
+      "median_wall": 3.77433,
+      "median_cpu": 3.63516
+    },
+    "rgb_sha256": "37479223a21765b9048560ca44221231b00450b8ab203521264c2363b0b0cf94"
+  },
+  "benchassets44": {
+    "merged": {
+      "boxes": {
+        "gift": 7,
+        "mint": 7,
+        "navy": 7
+      },
+      "packet_bytes": 10577,
+      "wall": [
+        1.14645,
+        1.08437,
+        1.24168,
+        0.98729
+      ],
+      "rgb": "d5c58f480418e15afec4d0cca26e17dd2efd43e09bee72665ad330935b7c73ee",
+      "median_wall": 1.11541
+    },
+    "strips": {
+      "boxes": {
+        "gift": 76,
+        "mint": 114,
+        "navy": 190
+      },
+      "packet_bytes": 26116,
+      "wall": [
+        0.97524,
+        1.74489,
+        1.90062,
+        0.9887
+      ],
+      "rgb": "85b2d829a51070a50e2c7c2e926b7f2679505f16a8bc0bc318211ee5b1dfc6fb",
+      "median_wall": 1.366795
+    }
+  },
+  "canine44": {
+    "fetch": {
+      "frames": 150,
+      "gait": "trot",
+      "stance_intervals": 26,
+      "max_drift": 0.000005663083757150798,
+      "carried_frames": 108,
+      "max_socket_error": 1.7011134211399936e-7,
+      "obstacle_gap": 0.369547,
+      "minimum_clearance": 0.244623
+    },
+    "return": {
+      "frames": 90,
+      "gait": "walk",
+      "stance_intervals": 19,
+      "max_drift": 1.199999999368373e-7,
+      "carried_frames": 53,
+      "max_socket_error": 1.0071793490498983e-7,
+      "obstacle_gap": 0.396838,
+      "minimum_clearance": 0.321139
+    }
+  }
+}

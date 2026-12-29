@@ -1,0 +1,36 @@
+{
+  "version":2,"id":"relay","title":"The last light","set":"vault","aspect":"landscape",
+  "seed":54,"initial":{"passed":false},"goals":{"passed":true},"maxMB":2.4,
+  "objects":{
+    "scout":{"type":"actor","rig":"nico","pos":[-0.57,0,0],"yaw":0.38,"shirt":"#159292","hair":"#45263C",
+      "acting":[{"pose":"resolve","at":0,"blend":0},{"pose":"hope","at":1.48},{"pose":"relief","at":2.75,"blend":0.62}]},
+    "guide":{"type":"actor","rig":"archer","pos":[0.57,0,0],"hair":"#F39949","yaw":-0.42,"shirt":"#4E4EB8",
+      "acting":[{"pose":"doubt","at":0,"blend":0},{"pose":"curious","at":1.3},{"pose":"delight","at":3.1,"blend":0.48}]},
+    "ember":{"type":"crystal","scale":0.23,"color":"#FFB42D",
+      "glow":[[0,0.35],[1.8,0.52],[2.1,1.3],[2.65,0.63],[4,0.86]],
+      "pos":[[0,-0.24,0.82,0.33],[0.64,-0.24,0.82,0.33],[1.6,0,1.02,0.32],[2.28,0,1.02,0.32],[3.34,0.185,0.948,0.3],[4,0.185,0.948,0.3]]},
+    "glint":{"type":"light","color":"#FFAF51","radius":0.87,"gain":[[0,0.32],[1.7,0.7],[2.1,1.24],[2.8,0.67],[4,0.71]],"pos":[0,1.15,0.62]},
+    "edge":{"type":"light","pos":[-1,1.8,0.35],"color":"#7FD8FF","radius":1.1,"gain":0.58},
+    "dust":{"type":"residue","pos":[0,1.03,0.3],"at":"@pass","life":1.1,"style":0,"color":"#FFBB39","scale":0.42}
+  },
+  "beats":[{"id":"pass","at":2,"sound":{"type":"magic","gain":1.39}}],
+  "sounds":[{"at":0.22,"type":"cloth","gain":2},{"at":1.36,"type":"cloth","gain":1.85},{"at":3.02,"type":"bell","gain":0.65}],
+  "interactions":[
+    {"actor":"scout","hand":"right","prop":"ember","anchor":[-0.55,0,0],"start":0,"grasp":0,"release":"@pass","end":2.69},
+    {"actor":"guide","hand":"left","prop":"ember","anchor":[0.55,0,0],"start":1.1,"grasp":"@pass","release":4,"end":4}
+  ],
+  "attention":[
+    {"actor":"scout","target":"ember","start":0,"end":2.6},{"actor":"scout","target":"guide","start":2.6,"end":4},
+    {"actor":"guide","target":"scout","start":0,"end":0.95,"reaction":"doubt"},
+    {"actor":"guide","target":"ember","start":0.95,"end":4}
+  ],
+  "shots":[
+    {"id":"offer","end":1.5,"requires":{},"effects":{},"cause":"Only one ember remains.","action":"The scout offers the ember.","reaction":"The guide looks down.",
+      "direct":{"path":[[0,12,7,3.8,1.84,0,0,0.96,0.1],[1,7,5,3.5,1.62,0,0,1.03,0.12]]}},
+    {"id":"cross","end":2.57,"requires":{"passed":false},"effects":{"passed":true},"cause":"Both palms meet the light.","action":"The guide takes the weight.","reaction":"The scout lets go.",
+      "direct":{"path":[[0,-4,13,2.75,0.55,0,0,0.935,0.32],[1,-9,12,2.65,0.51,0,0,0.961,0.32]]}},
+    {"id":"trust","end":4,"look":"lantern","requires":{"passed":true},"effects":{},"cause":"The light stays bright.","action":"The guide lifts it.","reaction":"Both faces soften.",
+      "protectFaces":["scout","guide"],
+      "direct":{"path":[[0,3,3,3.75,1.49,0,0,1.15,0.19],[1,5,3,3.7,1.29,0,0,1.19,0.19]]}}
+  ]
+}

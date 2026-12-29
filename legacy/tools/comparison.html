@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind scene review · Voxel Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 4vw 32px;max-width:1500px;background:#10131a;color:#f8f5ee;font:15px/1.45 system-ui,sans-serif;--line:#343a45;--soft:#bac4d0;--gold:#ffbd76}
+header,footer,.line,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:24px;font-size:18px}
+header i{display:inline-block;height:14px;width:14px;background:var(--gold);box-shadow:6px -6px #ffe1b6;margin:0 14px 0 1px}
+h1{font-size:clamp(24px,2.6vw,35px);letter-spacing:-.04em;margin:0}
+p{margin:5px 0 16px;color:var(--soft)}
+small{color:#9fdfd2;font-weight:600;letter-spacing:.05em;font-size:13px}
+#scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 20px}
+figure{margin:0;position:relative;line-height:0;container-type:inline-size}
+img{width:100%;display:block;border-radius:10px}
+em{font-style:normal;font-weight:800;position:absolute;top:4%;left:3%;background:#10131aee;line-height:1;padding:8px 11px;border-radius:6px;color:var(--gold)}
+figcaption{position:absolute;bottom:8%;left:0;width:100%;text-align:center;color:white;font:700 4.4cqw/1.23 system-ui;text-shadow:0 .07em .09em black,-.05em -.04em .06em #111, .05em .04em .06em #111}
+#scene.off figcaption{display:none}
+input{accent-color:var(--gold)}label{font-size:14px;color:var(--soft)}
+section{background:#191e28;border:1px solid var(--line);border-radius:12px;padding:4px 20px}
+.line{padding:12px 0;font-size:15px;font-weight:550}
+.line+.line{border-top:1px solid var(--line)}
+button,a{font:600 14px system-ui;cursor:pointer;border:1px solid #434957;border-radius:8px;background:#242a38;color:#f9f6ef;padding:10px 17px;min-width:56px;text-align:center;text-decoration:none}
+button:disabled{cursor:default;opacity:.43}
+button:not(:disabled):hover,a:hover,button[aria-pressed=true]{border-color:var(--gold);background:#3c2c21;color:var(--gold)}
+#next,a{background:var(--gold);color:#221606;border-color:var(--gold)}
+footer{margin-top:18px}
+progress{width:155px;height:7px;accent-color:#92d8c1}
+#status{font-size:13px;color:var(--soft)}
+@media(max-width:750px){#scene{grid-template-columns:1fr;gap:8px}header{margin-bottom:12px;padding:16px 0}section{padding:0 12px}.buttons{justify-content:flex-start;gap:6px}button,a{padding:9px;min-width:42px}.line{font-size:14px}footer{margin-top:12px}}
+</style>
+<header><b><i></i>Voxel Studio</b><small>BLIND SCENE REVIEW</small></header>
+<div class="line"><h1 id="title"></h1><label><input id="toggle" type="checkbox" checked> Test caption</label></div>
+<p>Compare depth, lighting and how easily you can follow the subject. Both images show the same moment.</p>
+<div id="scene"><figure><img id="a" alt="View A"><em>A</em><figcaption>The light is still here.</figcaption></figure>
+<figure><img id="b" alt="View B"><em>B</em><figcaption>The light is still here.</figcaption></figure></div>
+<section id="questions"></section>
+<footer><div><progress id="meter"></progress><div id="status" aria-live="polite"></div></div>
+<div class="buttons"><button id="prev">Previous</button><button id="next">Next pair →</button><a id="save" hidden>Save ballot ↓</a></div></footer>
+<p style="font-size:13px;margin-top:15px">Answers stay in this page until you save the ballot. The test caption is a sample overlay. Choose “No face” for a shot without a visible subject.</p>
+<script>
+const {run,trials}=__PAIRS__
+const $=id=>document.getElementById(id), answers=trials.map(()=>({}))
+const ballot=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+const both=[['both','Both'],['A','A only'],['B','B only'],['neither','Neither']]
+const questions=[['prefer','Which image gives the scene clearer depth and focus?',[['A','A'],['B','B'],['tie','Tie']]],
+ ['faces','Where can you read the facial expression?',[...both,['na','No face']]],
+ ['caption','Where is the test caption easy to read?',both]]
+let i=0,href=''
+function update(){
+ let count=answers.filter(a=>Object.keys(a).length===3).length
+ $('meter').max=trials.length;$('meter').value=count
+ $('status').textContent=count+' of '+trials.length+' pairs complete'
+ $('prev').disabled=i===0
+ $('next').disabled=Object.keys(answers[i]).length!==3
+ $('next').hidden=i===trials.length-1
+ $('save').hidden=count!==trials.length
+ if(href)URL.revokeObjectURL(href)
+ if(count===trials.length){
+  href=URL.createObjectURL(new Blob([JSON.stringify({schema:'voxel.vote.v1',run,ballot,answers})],{type:'application/json'}))
+  $('save').href=href;$('save').download='vote-'+ballot.slice(0,8)+'.json'
+ }
+}
+function show(){
+ $('title').textContent='Pair '+(i+1)+' of '+trials.length
+ $('toggle').checked=true;$('scene').classList.remove('off')
+ for(const [j,id] of ['a','b'].entries())$(id).src='data:image/jpeg;base64,'+trials[i][j]
+ $('questions').replaceChildren()
+ for(const [key,prompt,options] of questions){
+  const line=document.createElement('div');line.className='line';line.textContent=prompt
+  const group=document.createElement('div');group.className='buttons';group.id=key
+  for(const [v,text] of options){
+   const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',answers[i][key]===v)
+   b.onclick=()=>{answers[i][key]=v;for(const el of group.children)el.setAttribute('aria-pressed',el===b);update()}
+   group.append(b)
+  }
+  line.append(group);$('questions').append(line)
+ }
+ update()
+}
+$('toggle').onchange=()=>{$('scene').classList.toggle('off',!$('toggle').checked);for(const b of $('caption').children)b.disabled=!$('toggle').checked}
+$('next').onclick=()=>{i++;show();scrollTo(0,0)}
+$('prev').onclick=()=>{i--;show();scrollTo(0,0)}
+show()
+</script>
+</html>

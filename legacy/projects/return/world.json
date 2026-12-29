@@ -1,0 +1,72 @@
+{
+  "costumes": {
+    "express": {
+      "collar": "#CC234F"
+    },
+    "night": {
+      "shirt": "#252F67",
+      "hair": "#A85F41"
+    }
+  },
+  "obstacles": ["crate","stack","another","post","pile"],
+  "rooms": {
+    "shop": {
+      "set": "home",
+      "objects": {
+        "gift": {
+          "type": "volume",
+          "model": "gift",
+          "pos": [0,0.192,0.7]
+        },
+        "crate": {
+          "type": "volume",
+          "model": "mint",
+          "pos": [-0.96,0,-0.53]
+        },
+        "stack": {
+          "type": "volume",
+          "model": "navy",
+          "pos": [-0.97,0.406,-0.55]
+        },
+        "another": {
+          "type": "volume",
+          "model": "navy",
+          "pos": [1,0,-1.47]
+        },
+        "runner": {
+          "type": "box",
+          "pos": [0,0.002,0],
+          "size": [1.14,0.012,6],
+          "color": "#21585A"
+        },
+        "borderL": {
+          "type": "box",
+          "pos": [-0.52,0.011,0],
+          "size": [0.04,0.008,6],
+          "color": "#F2AC54"
+        },
+        "borderR": {
+          "type": "box",
+          "pos": [0.52,0.011,0],
+          "size": [0.04,0.008,6],
+          "color": "#F2AC54"
+        }
+      }
+    },
+    "hall": {
+      "set": "guild",
+      "objects": {
+        "post": {
+          "type": "volume",
+          "model": "mint",
+          "pos": [1.2,0,0.64]
+        },
+        "pile": {
+          "type": "volume",
+          "model": "navy",
+          "pos": [-1.32,0,0.3]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "version":2,"id":"encore","title":"One More Trick","set":"guild","aspect":"landscape",
+  "seed":83,"initial":{},"maxMB":3.2,
+  "objects":{
+    "mira":{"type":"actor","rig":"archer","shirt":"#235F72","hair":"#57203D","pos":[0.49,0,0],
+      "yaw":[[0,-0.49],[1.27,-0.41],[2.21,-0.19],[3.1,-0.14],[4,-0.46]],
+      "acting":[{"at":0,"pose":"curious","blend":0},{"at":1.11,"pose":"neutral"},{"at":3.18,"pose":"delight","blend":0.41}]},
+    "pip":{"type":"dog","pos":[-0.5,0.014,0.21],"rot":[0,0.24,0],"collar":"#AE2138",
+      "tilt":[[0,0.04],[0.6,0.31],[1.15,-0.05],[3.16,-0.07],[3.6,-0.28],[4,-0.13]],
+      "pitch":[[0,-0.12],[0.91,0.12],[1.42,-0.29],[2.76,-0.12],[4,-0.18]],
+      "perk":[[0,0.4],[1,0.96],[2.33,0.9],[3.38,0.32],[3.72,0.93]],
+      "wag":[[0,0.24],[1.55,0.94],[2.96,0.25],[3.78,1]]},
+    "prize":{"type":"crystal","scale":0.22,"color":"#4EF5FD",
+      "glow":[[0,0.21],[1.07,0.47],[1.32,1.71],[2.14,0.84],[4,0.63]],
+      "pos":[[0,-0.66,0.16,0.95],[0.88,-0.66,0.16,0.95],[1.79,-0.23,1.5,0.47],[2.54,-0.14,1.32,0.52],[3.96,-0.23,1.41,0.44]],
+      "rot":[[0,0,-0.38,0],[2,0,3.76,0],[4,0,6.25,0]]},
+    "flare":{"type":"light","pos":[-0.05,1.32,0.6],"radius":0.84,"gain":[[0,0],[1.4,0.69],[1.97,0.37],[4,0.18]],"color":"#4FEBFF"},
+    "stars":{"type":"residue","color":"#9BFCFF","scale":0.45,"pos":[-0.28,1.27,0.48],"at":"@pop","life":1.4,"style":0}
+  },
+  "beats":[{"id":"pop","at":1.47,"sound":{"type":"magic","gain":1.36}}],
+  "sounds":[{"at":0.27,"type":"cloth","gain":1.9},{"at":0.85,"type":"whoosh","gain":0.7},{"at":2.4,"type":"pathetic_ding","gain":0.65},{"at":3.29,"type":"bell","gain":0.57}],
+  "reactions":[{"actor":"mira","pose":"deadpan","at":"@pop","delay":0.46,"hold":0.66,"blend":0.16}],
+  "shots":[
+    {"id":"cue","end":1.25,"requires":{},"effects":{},"cause":"The crystal lies still.","action":"Pip takes a bow.","reaction":"His ears lift.","review":{"hero":"pip","partner":"mira","subtitles":false},
+      "direct":{"path":[[0,24,11,3.9,2.29,0,-0.11,0.79,0.41],[1,17,8,3.7,2.13,0,-0.12,0.79,0.41]]}},
+    {"id":"suspend","end":2.95,"requires":{},"effects":{},"cause":"The gem rises on cue.","action":"Mira watches it hover.","reaction":"She holds a deadpan stare.","review":{"hero":"mira","side":"right"},
+      "direct":{"path":[[0,21,2,2.9,1.04,0,0.26,1.28,0.29],[1,15,3,2.8,0.98,0,0.29,1.29,0.26]]}},
+    {"id":"bravo","end":4,"requires":{},"effects":{},"cause":"Pip waits for a verdict.","action":"Mira smiles at Pip.","reaction":"He tilts his head.","review":{"hero":"pip","partner":"mira","subtitles":false},
+      "direct":{"path":[[0,6,5,3.9,2.02,0,0,0.89,0.22],[1,0,4,3.8,1.9,0,0,0.91,0.2]]}}
+  ]
+}

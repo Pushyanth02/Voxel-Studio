@@ -1,0 +1,15 @@
+{
+  "heroCenter": [0.0, 0.0],
+  "heroClearRadius": 2.4,
+  "cameraCorridorRadius": 0.85,
+  "desaturate": 0.25,
+  "anchors": [
+    {"kind": "ruined_pillar", "pos": [-4.8, 0.0, -5.8], "yaw": 0.25, "scale": 1.15},
+    {"kind": "ruined_pillar", "pos": [4.9, 0.0, -6.2], "yaw": -0.30, "scale": 1.05},
+    {"kind": "lantern_post", "pos": [-2.9, 0.0, -2.8], "yaw": 0.4, "scale": 0.95}
+  ],
+  "scatter": [
+    {"kind": "pine_tree", "count": 14, "x": [-11.0, 11.0], "z": [-14.0, -5.0], "minSep": 1.6, "scale": [0.95, 1.45]},
+    {"kind": "boulder", "count": 10, "x": [-9.5, 9.5], "z": [-11.0, -2.5], "minSep": 1.3, "scale": [0.75, 1.30]}
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "version": 2,
+  "id": "starter",
+  "title": "Signal test",
+  "seed": 31,
+  "set": "guild",
+  "initial": {
+    "signal": "off"
+  },
+  "goals": {
+    "signal": "on"
+  },
+  "objects": {
+    "hero": {
+      "type": "actor",
+      "rig": "nico",
+      "pos": [
+        [
+          0,
+          0,
+          0,
+          -2.5
+        ],
+        [
+          1.1,
+          0,
+          0,
+          -0.45
+        ],
+        [
+          1.6,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0
+        ]
+      ],
+      "locomotion": "run",
+      "mood": [
+        [
+          0,
+          -0.2
+        ],
+        [
+          1.55,
+          -0.35
+        ],
+        [
+          2.3,
+          0.6
+        ]
+      ],
+      "rightLocal": [
+        [
+          0,
+          0.355,
+          0.68,
+          0.22
+        ],
+        [
+          1.5,
+          0.37,
+          0.68,
+          0.24
+        ],
+        [
+          2.1,
+          0.31,
+          1.02,
+          0.42
+        ],
+        [
+          3,
+          0.32,
+          1,
+          0.42
+        ]
+      ]
+    },
+    "lamp": {
+      "type": "crystal",
+      "color": "#54EAFF",
+      "scale": 0.18,
+      "rot": [
+        [
+          0,
+          0,
+          0,
+          -0.3
+        ],
+        [
+          1.6,
+          0,
+          0,
+          0.15
+        ],
+        [
+          2.1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "glow": [
+        [
+          0,
+          0.08
+        ],
+        [
+          1.95,
+          0.1
+        ],
+        [
+          2.1,
+          0.76
+        ],
+        [
+          3,
+          0.63
+        ]
+      ]
+    },
+    "fill": {
+      "type": "light",
+      "pos": [
+        1,
+        1.6,
+        1
+      ],
+      "color": "#60E8FF",
+      "gain": [
+        [
+          0,
+          0.15
+        ],
+        [
+          2,
+          0.15
+        ],
+        [
+          2.13,
+          0.65
+        ],
+        [
+          3,
+          0.4
+        ]
+      ],
+      "radius": 2.2
+    }
+  },
+  "attachments": {
+    "lamp": [
+      "hero",
+      "right"
+    ]
+  },
+  "shots": [
+    {
+      "id": "approach",
+      "end": 1.6,
+      "cause": "An obstacle lies ahead.",
+      "action": "Approach the mark.",
+      "reaction": "Brace for contact.",
+      "requires": {},
+      "effects": {},
+      "direct": {
+        "path": [
+          [
+            0,
+            18,
+            5,
+            4,
+            2.5,
+            0,
+            0,
+            0.92,
+            0
+          ],
+          [
+            1,
+            0,
+            5,
+            4,
+            2.5,
+            0,
+            0,
+            0.92,
+            0
+          ]
+        ],
+        "follow": "hero"
+      }
+    },
+    {
+      "id": "resolve",
+      "end": 3,
+      "cause": "The marker lights up.",
+      "action": "Lift the signal.",
+      "reaction": "The path is clear.",
+      "requires": {},
+      "effects": {
+        "signal": "on"
+      },
+      "direct": {
+        "path": [
+          [
+            0,
+            0,
+            5,
+            4,
+            1.73,
+            0,
+            0.09,
+            1.14,
+            0
+          ],
+          [
+            1,
+            -11,
+            5,
+            4,
+            1.73,
+            0,
+            0.09,
+            1.14,
+            0
+          ]
+        ]
+      },
+      "protectFaces": [
+        "hero"
+      ]
+    }
+  ],
+  "sounds": [
+    {
+      "type": "magic",
+      "at": 2.1
+    }
+  ],
+  "delivery": "compact",
+  "aspect": "portrait",
+  "supersample": 1,
+  "autoSteps": true
+}

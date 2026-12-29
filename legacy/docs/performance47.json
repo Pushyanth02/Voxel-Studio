@@ -1,0 +1,451 @@
+{
+  "stress": {
+    "project": "midnight",
+    "seconds": 9,
+    "frames": 270,
+    "runs": [
+      {
+        "mix": 0.71997,
+        "audit": 0.84594
+      },
+      {
+        "mix": 1.6743,
+        "audit": 0.97901
+      },
+      {
+        "mix": 0.91426,
+        "audit": 0.48446
+      }
+    ],
+    "median_seconds": {
+      "mix": 0.91426,
+      "audit": 0.84594
+    },
+    "hashes": {
+      "dialogue": "7f48c2dd292114c2507c5e7e77c7b59afd3b2495f3a327680a008732519de3c3",
+      "music": "f27da822a6f65255ea73d401d1124fd99df5986c3245b04c3ad7d22399c2a04b",
+      "effects": "fb085005dc17befdaf28f53ee5b2c3d9e89fd1c14f1a5568ce4064869a688075",
+      "mix": "24da042aed85d7a5432a843cf0082de9a30957032c58121cb3a19d10ba782056"
+    },
+    "clean": [],
+    "cases": [
+      {
+        "id": "opening",
+        "defect": "deleted",
+        "detected": true
+      },
+      {
+        "id": "opening",
+        "defect": "mute",
+        "detected": true,
+        "issues": [
+          {
+            "line": "opening",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "opening",
+            "code": "partial_dropout"
+          }
+        ]
+      },
+      {
+        "id": "opening",
+        "defect": "swap",
+        "detected": true,
+        "issues": [
+          {
+            "line": "opening",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "opening",
+            "code": "partial_dropout"
+          }
+        ]
+      },
+      {
+        "id": "question",
+        "defect": "deleted",
+        "detected": true
+      },
+      {
+        "id": "question",
+        "defect": "mute",
+        "detected": true,
+        "issues": [
+          {
+            "line": "question",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "question",
+            "code": "partial_dropout"
+          }
+        ]
+      },
+      {
+        "id": "question",
+        "defect": "swap",
+        "detected": true,
+        "issues": [
+          {
+            "line": "question",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "question",
+            "code": "partial_dropout"
+          }
+        ]
+      },
+      {
+        "id": "answer",
+        "defect": "deleted",
+        "detected": true
+      },
+      {
+        "id": "answer",
+        "defect": "mute",
+        "detected": true,
+        "issues": [
+          {
+            "line": "answer",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "answer",
+            "code": "partial_dropout"
+          }
+        ]
+      },
+      {
+        "id": "answer",
+        "defect": "swap",
+        "detected": true,
+        "issues": [
+          {
+            "line": "answer",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "answer",
+            "code": "partial_dropout"
+          }
+        ]
+      },
+      {
+        "id": "promise",
+        "defect": "deleted",
+        "detected": true
+      },
+      {
+        "id": "promise",
+        "defect": "mute",
+        "detected": true,
+        "issues": [
+          {
+            "line": "promise",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "promise",
+            "code": "partial_dropout"
+          }
+        ]
+      },
+      {
+        "id": "promise",
+        "defect": "swap",
+        "detected": true,
+        "issues": [
+          {
+            "line": "promise",
+            "code": "missing_or_changed"
+          },
+          {
+            "line": "promise",
+            "code": "partial_dropout"
+          }
+        ]
+      }
+    ]
+  },
+  "master": {
+    "master_sha256": "4d8be4f40333701290483a43667eb65fe53f028633670101d287e0dffe540f64",
+    "lufs": -15.0,
+    "true_peak_dbtp": -7.2,
+    "bytes": 1681019,
+    "frames": 270,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "flags": [],
+    "audio_review": {
+      "lines": [
+        {
+          "id": "opening",
+          "line": "opening",
+          "actor": "narrator",
+          "take": 1,
+          "start": 4800,
+          "end": 94452,
+          "words": "It was almost midnight.",
+          "direction": "Quiet and matter-of-fact.",
+          "performance": {
+            "tone": "warm",
+            "note": "Hold the last word."
+          },
+          "timing": "vosk/vosk-model-small-en-us-0.15",
+          "timed": true,
+          "offscreen": true,
+          "audio_sha256": "d941e90e243565744fee7ab20a71ce6c5634cf8d2532da0bd596665e799c2f4e",
+          "codes": [],
+          "correlation": 0.9804,
+          "margin_db": 13.95,
+          "level_dbfs": -14.51,
+          "windows": 18,
+          "dropouts": 0
+        },
+        {
+          "id": "question",
+          "line": "question",
+          "actor": "reader",
+          "take": 1,
+          "start": 112800,
+          "end": 179712,
+          "words": "Can you hear me?",
+          "direction": "A little worried.",
+          "performance": {
+            "tone": "clear",
+            "pan": 0.08,
+            "note": "Ask once, then listen."
+          },
+          "timing": "vosk/vosk-model-small-en-us-0.15",
+          "timed": true,
+          "offscreen": false,
+          "audio_sha256": "03768c381ce596e3556fd153f8b57bcdf8f612e0204ef12b141fcdd56b512931",
+          "codes": [],
+          "correlation": 0.9903,
+          "margin_db": 17.04,
+          "level_dbfs": -14.0,
+          "windows": 12,
+          "dropouts": 0
+        },
+        {
+          "id": "answer",
+          "line": "answer",
+          "actor": "caller",
+          "take": 2,
+          "start": 199200,
+          "end": 256581,
+          "words": "I can hear you.",
+          "direction": "Reassure her through the receiver.",
+          "performance": {
+            "tone": "radio",
+            "gainDb": 1,
+            "pan": -0.13,
+            "note": "Keep the first syllable clear."
+          },
+          "timing": "vosk/vosk-model-small-en-us-0.15",
+          "timed": true,
+          "offscreen": true,
+          "audio_sha256": "c237bddc084ba81ccc0414ca9fc5254a94c5c3333df90620cc59d15aaf58bd51",
+          "codes": [],
+          "correlation": 0.9733,
+          "margin_db": 12.54,
+          "level_dbfs": -18.76,
+          "windows": 10,
+          "dropouts": 0
+        },
+        {
+          "id": "promise",
+          "line": "promise",
+          "actor": "reader",
+          "take": 2,
+          "start": 295200,
+          "end": 413772,
+          "words": "Wait for me. I'm coming home.",
+          "direction": "Relief, then resolve.",
+          "performance": {
+            "tone": "warm",
+            "note": "Let the tension go after the pause."
+          },
+          "timing": "vosk/vosk-model-small-en-us-0.15",
+          "timed": true,
+          "offscreen": false,
+          "audio_sha256": "b0e7db969db073eddfd9e0af73b027f7bb088b9d8b56e121dc8476a2743bebb5",
+          "codes": [],
+          "correlation": 0.981,
+          "margin_db": 14.07,
+          "level_dbfs": -13.82,
+          "windows": 22,
+          "dropouts": 0
+        }
+      ],
+      "issues": [],
+      "checked": 4,
+      "timed": 4,
+      "sample_rate": 48000,
+      "media_sha256": "4d8be4f40333701290483a43667eb65fe53f028633670101d287e0dffe540f64"
+    },
+    "planned_findings": [
+      "home fade to black at frame 269"
+    ]
+  },
+  "transcript": {
+    "lines": [
+      {
+        "id": "opening",
+        "actor": "narrator",
+        "expected": "It was almost midnight.",
+        "heard": "it was almost midnight",
+        "match": true,
+        "words": [
+          {
+            "conf": 1.0,
+            "end": 0.45,
+            "start": 0.24,
+            "word": "it"
+          },
+          {
+            "conf": 1.0,
+            "end": 0.69,
+            "start": 0.45,
+            "word": "was"
+          },
+          {
+            "conf": 1.0,
+            "end": 1.2,
+            "start": 0.69,
+            "word": "almost"
+          },
+          {
+            "conf": 1.0,
+            "end": 1.83,
+            "start": 1.2,
+            "word": "midnight"
+          }
+        ],
+        "max_drift_seconds": 0.040000000000000036
+      },
+      {
+        "id": "question",
+        "actor": "reader",
+        "expected": "Can you hear me?",
+        "heard": "can you hear me",
+        "match": true,
+        "words": [
+          {
+            "conf": 1.0,
+            "end": 2.91,
+            "start": 2.58,
+            "word": "can"
+          },
+          {
+            "conf": 1.0,
+            "end": 3.03,
+            "start": 2.91,
+            "word": "you"
+          },
+          {
+            "conf": 1.0,
+            "end": 3.21,
+            "start": 3.03,
+            "word": "hear"
+          },
+          {
+            "conf": 1.0,
+            "end": 3.57,
+            "start": 3.21,
+            "word": "me"
+          }
+        ],
+        "max_drift_seconds": 0.020000000000000018
+      },
+      {
+        "id": "answer",
+        "actor": "caller",
+        "expected": "I can hear you.",
+        "heard": "i can hear you",
+        "match": true,
+        "words": [
+          {
+            "conf": 1.0,
+            "end": 4.44,
+            "start": 4.26,
+            "word": "i"
+          },
+          {
+            "conf": 1.0,
+            "end": 4.65,
+            "start": 4.44,
+            "word": "can"
+          },
+          {
+            "conf": 1.0,
+            "end": 4.89,
+            "start": 4.65,
+            "word": "hear"
+          },
+          {
+            "conf": 1.0,
+            "end": 5.22,
+            "start": 4.89,
+            "word": "you"
+          }
+        ],
+        "max_drift_seconds": 0.02891666666666648
+      },
+      {
+        "id": "promise",
+        "actor": "reader",
+        "expected": "Wait for me. I'm coming home.",
+        "heard": "wait for me i'm coming home",
+        "match": true,
+        "words": [
+          {
+            "conf": 0.830513,
+            "end": 6.626412,
+            "start": 6.33,
+            "word": "wait"
+          },
+          {
+            "conf": 1.0,
+            "end": 6.75,
+            "start": 6.626412,
+            "word": "for"
+          },
+          {
+            "conf": 1.0,
+            "end": 7.11,
+            "start": 6.75,
+            "word": "me"
+          },
+          {
+            "conf": 1.0,
+            "end": 7.56,
+            "start": 7.23,
+            "word": "i'm"
+          },
+          {
+            "conf": 1.0,
+            "end": 7.98,
+            "start": 7.56,
+            "word": "coming"
+          },
+          {
+            "conf": 1.0,
+            "end": 8.46,
+            "start": 7.98,
+            "word": "home"
+          }
+        ],
+        "max_drift_seconds": 0.03000000000000025
+      }
+    ],
+    "unexpected": [],
+    "ok": true,
+    "sha256": "4d8be4f40333701290483a43667eb65fe53f028633670101d287e0dffe540f64"
+  }
+}

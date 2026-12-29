@@ -1,0 +1,371 @@
+{
+  "paired45": {
+    "reference": {
+      "worker": "b9283bf399de28b33144cce6dabcb5d364dc32c7e33dbf5882628681a0ba8a5b",
+      "wall": [
+        5.15295,
+        4.19263,
+        4.20246,
+        4.83989
+      ],
+      "cpu": [
+        4.75408,
+        4.07329,
+        4.12657,
+        4.74696
+      ],
+      "median_wall": 4.5211749999999995,
+      "median_cpu": 4.436764999999999
+    },
+    "current": {
+      "worker": "b097314e5ecb94c502cdaca017a2fb887368ce873aec183cef35100e06199dfd",
+      "wall": [
+        4.56891,
+        4.33632,
+        4.20563,
+        3.93796
+      ],
+      "cpu": [
+        4.3986,
+        4.23351,
+        4.16611,
+        3.84953
+      ],
+      "median_wall": 4.270975,
+      "median_cpu": 4.199809999999999
+    },
+    "rgb_sha256": "37479223a21765b9048560ca44221231b00450b8ab203521264c2363b0b0cf94"
+  },
+  "challenge45": {
+    "shots": 50,
+    "frames": 600,
+    "seconds": 2.2877,
+    "cache_hits": 0,
+    "blocked": 10,
+    "missed_blocks": [],
+    "planted": 25,
+    "misses": [],
+    "clean": 25,
+    "false_alarms": [],
+    "passed": true,
+    "cuts": [
+      {
+        "id": "behind",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "clearLeft",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "clearRight",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "reverseWide",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "quiet",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "drift",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "entrance",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "stare",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "tilt",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "low",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "slide",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "nudge",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "smile",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "nod",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "reveal",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "calm",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "pause",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "reset",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "quietEnd",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "entranceTwo",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "fixed",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "returnWide",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "hold",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "shotLeft",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "shotRight",
+        "expected": null,
+        "detected": []
+      },
+      {
+        "id": "pillar",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "leftFlag",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "rightFlag",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "nearLens",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "chin",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "slate",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "window",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "screen",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "awning",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "rail",
+        "expected": "occluded",
+        "detected": [
+          "occluded"
+        ]
+      },
+      {
+        "id": "crown",
+        "expected": "cropped",
+        "detected": [
+          "cropped"
+        ]
+      },
+      {
+        "id": "clipLeft",
+        "expected": "cropped",
+        "detected": [
+          "cropped"
+        ]
+      },
+      {
+        "id": "clipRight",
+        "expected": "cropped",
+        "detected": [
+          "cropped"
+        ]
+      },
+      {
+        "id": "boots",
+        "expected": "cropped",
+        "detected": [
+          "cropped",
+          "subtitle_zone"
+        ]
+      },
+      {
+        "id": "missing",
+        "expected": "hidden",
+        "detected": [
+          "hidden"
+        ]
+      },
+      {
+        "id": "exit",
+        "expected": "hidden",
+        "detected": [
+          "hidden"
+        ]
+      },
+      {
+        "id": "back148",
+        "expected": "turned",
+        "detected": [
+          "occluded",
+          "turned"
+        ]
+      },
+      {
+        "id": "backL155",
+        "expected": "turned",
+        "detected": [
+          "occluded",
+          "turned"
+        ]
+      },
+      {
+        "id": "back175",
+        "expected": "turned",
+        "detected": [
+          "occluded",
+          "turned"
+        ]
+      },
+      {
+        "id": "wide8",
+        "expected": "too_small",
+        "detected": [
+          "too_small"
+        ]
+      },
+      {
+        "id": "wideL18",
+        "expected": "too_small",
+        "detected": [
+          "too_small"
+        ]
+      },
+      {
+        "id": "caption4",
+        "expected": "subtitle_zone",
+        "detected": [
+          "subtitle_zone"
+        ]
+      },
+      {
+        "id": "captionL10",
+        "expected": "subtitle_zone",
+        "detected": [
+          "subtitle_zone"
+        ]
+      },
+      {
+        "id": "sideL",
+        "expected": "screen_side",
+        "detected": [
+          "screen_side"
+        ]
+      },
+      {
+        "id": "sideR",
+        "expected": "screen_side",
+        "detected": [
+          "screen_side"
+        ]
+      }
+    ]
+  },
+  "challenge45warm": {
+    "shots": 50,
+    "frames": 600,
+    "seconds": 1.2459,
+    "cache_hits": 50,
+    "blocked": 10,
+    "missed_blocks": [],
+    "planted": 25,
+    "misses": [],
+    "clean": 25,
+    "false_alarms": [],
+    "passed": true
+  }
+}

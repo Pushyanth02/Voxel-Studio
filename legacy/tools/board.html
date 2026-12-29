@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Studio · Beat board</title>
+<style>
+:root{color-scheme:dark;--paper:#f4f3e9;--mute:#b4b7bf;--mint:#aff7c3;--line:#393e47}
+*{box-sizing:border-box}body{margin:0;background:#14171c;color:var(--paper);font:15px/1.45 system-ui,sans-serif}
+header,.row,nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:20px 5vw;justify-content:space-between;background:#191d23}
+.brand{font-size:16px;font-weight:750;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+svg{width:30px;height:33px}small,.meta,label,h2{font:600 11px/1.6 ui-monospace,monospace;color:var(--mute);letter-spacing:1.2px;text-transform:uppercase}
+button{font:inherit;font-weight:650;cursor:pointer;background:#262b33;color:inherit;border:1px solid var(--line);padding:9px 16px;border-radius:7px}
+button:hover,button:focus-visible{border-color:var(--mint)}#save{background:var(--mint);color:#132821;border-color:transparent}
+main{max-width:1180px;width:90vw;margin:auto;padding:38px 0 80px}
+#title{font:650 clamp(30px,4.2vw,52px)/1.2 system-ui;letter-spacing:-1.6px;padding:7px 0;background:none;border:none;border-bottom:1px solid transparent}
+input,textarea,select{display:block;background:#161a20;color:var(--paper);width:100%;border-radius:5px;padding:10px;border:1px solid var(--line);font:400 15px/1.5 system-ui;letter-spacing:normal;margin-top:5px}
+textarea{resize:vertical}input:focus,textarea:focus,select:focus,#title:focus{outline:2px solid var(--mint)}
+nav{margin:30px 0 24px;gap:5px}nav button{flex:var(--length);text-align:left;background:#23433e;border:0;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:min(100%,82px);color:#b8f6de;border-top:3px solid #7fdcbc}
+nav button:nth-child(even){background:#363653;color:#e2dfff;border-color:#acaaff}
+h2{margin:22px 0 10px}.meta{color:var(--mint)}article{background:#20242c;border:1px solid var(--line);border-radius:13px;margin:14px 0 20px;display:grid;grid-template-columns:minmax(220px,31%) 1fr;overflow:hidden}
+figure{display:flex;background:#0a0d11;margin:0;align-items:center;justify-content:center;position:relative;min-height:210px}
+img{width:100%;height:100%;object-fit:contain;max-height:375px}
+.fields{padding:23px 25px;min-width:0}.fields>.row{justify-content:space-between}
+b{font-size:19px;overflow-wrap:anywhere}.cells{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.wide{grid-column:1/-1}p{color:var(--mute);margin:12px 0;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;color:var(--mint)}
+#cast label{min-width:145px}#message{min-height:20px;color:var(--mint)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdced5}
+@media(max-width:710px){article{display:block}img{max-height:265px}.cells{grid-template-columns:1fr}.fields{padding:17px}main{padding-top:20px}header{padding:14px 5vw}button{padding:8px 12px}nav{margin:18px 0}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 30 34" aria-hidden="true"><path fill="#aff7c3" d="M15 0L30 8 15 16 0 8Z"/><path fill="#79c8a4" d="M0 10L14 18V34L0 26Z"/><path fill="#58817b" d="M30 10L16 18V34L30 26Z"/></svg>Voxel Studio <small>5.0</small></div>
+<div class="row"><button id="reset">Reset edits</button><button id="save">Download board ↓</button></div></header>
+<main>
+<div class="meta" id="summary"></div><input aria-label="Film title" id="title" required>
+<div id="message" role="status"></div>
+<nav id="strip" aria-label="Jump to shot"></nav>
+<details><summary>Cast and dialogue</summary><div id="cast" class="row"></div><div id="lines"></div></details>
+<details><summary>Continuity and review findings</summary><pre id="checks"></pre></details>
+<h2>Beat board</h2><div id="cards"></div>
+<p>Thumbnails and timings show the last compiled edit. Download the board, apply it with the source digest, then regenerate to check new frames. Changing spoken text requires matching recordings.</p>
+<pre id="command"></pre></main>
+<script>
+const {doc,view}=__BOARD__, film=doc.script, $=id=>document.getElementById(id)
+const node=(parent,tag,text,cls)=>{const el=document.createElement(tag); if(text!==undefined)el.textContent=text;if(cls)el.className=cls;parent.append(el);return el}
+const stamp=n=>n.toFixed(2)+' s'
+const dirty=()=>{$('message').textContent='Unsaved edits · Download the board to keep your changes.'}
+function field(parent,name,obj,key,wide=false,options=null){
+ const label=node(parent,'label',name,wide?'wide':'')
+ const input=node(label,options?'select':wide?'textarea':'input')
+ if(options)for(const opt of options)node(input,'option',opt).value=opt
+ input.value=obj[key]??''
+ input.oninput=()=>{obj[key]=input.value;dirty()}
+}
+$('title').value=film.title
+$('title').oninput=()=>{film.title=$('title').value;dirty()}
+$('summary').textContent=doc.project+'  /  '+view.shots.length+' shots  /  '+stamp(view.shots.at(-1).end)+'  /  '+(film.aspect||'portrait')
+$('message').textContent='Source '+doc.source_sha256.slice(0,12)+' · Local copy'
+$('checks').textContent=JSON.stringify({findings:view.flags,script:view.inventory,markers:view.markers,world:view.world},null,2)
+for(const [name,obj] of Object.entries(film.objects))if(obj.type==='actor'&&obj.rig)field($('cast'),name+' · rig',obj,'rig',false,['nico','felix','lucy','elder','daren','emperor','extra','guard','mother','archer','priest'])
+for(const line of doc.lines){const box=node($('lines'),'div','','cells');field(box,line[1]+'  /  '+line[0],line,5,true);field(box,'Voice',line,2);field(box,'Direction',line,6)}
+if(!doc.lines.length)node($('lines'),'p','No dialogue scheduled.')
+view.shots.forEach((cue,i)=>{
+ const shot=film.shots[i],num=String(i+1).padStart(2,'0'),btn=node($('strip'),'button',num+'   '+cue.id)
+ btn.style.setProperty('--length',cue.end-cue.start)
+ const card=node($('cards'),'article')
+ const pic=node(node(card,'figure'),'img');pic.src='data:image/jpeg;base64,'+cue.image;pic.alt='Shot '+cue.id
+ const info=node(card,'div','','fields'),top=node(info,'div','','row')
+ node(top,'b',num+'   /   '+cue.id)
+ node(top,'small',stamp(cue.start)+' — '+stamp(cue.end))
+ const box=node(info,'div','','cells')
+ field(box,'Cause',shot,'cause');field(box,'Reaction',shot,'reaction');field(box,'Action',shot,'action',true)
+ const end=node(node(box,'label','Cut at · seconds or marker'),'input')
+ end.value=shot.end;end.oninput=()=>{shot.end=end.value.startsWith('@')?end.value:Number(end.value);dirty()}
+ node(box,'p',shot.direct?'Orbit camera':'Keyed camera')
+ const more=node(info,'details');node(more,'summary','Continuity and framing')
+ node(more,'pre',JSON.stringify({state:cue.state,lines:cue.lines,camera:shot.direct||shot.camera},null,2))
+ btn.onclick=()=>{card.scrollIntoView({block:'center'});box.querySelector('input').focus({preventScroll:true})}
+})
+$('reset').onclick=()=>location.reload()
+const filename=doc.project+'-board.json'
+$('command').textContent='python agent.py apply -p '+doc.project+' --file '+filename+' --expect '+doc.source_sha256
+$('save').onclick=()=>{
+ const blob=new Blob([JSON.stringify(doc,null,2)],{type:'application/json'})
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ $('message').textContent='Download requested · '+filename
+}
+</script></html>
