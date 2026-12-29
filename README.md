@@ -1,6 +1,6 @@
-# Voxel Studio v1 · Phase 2
+# Voxel Studio v1 · Phase 3
 
-This M2 development build adds shared adult rigs, motion controls and native CPU previews to the snapshot and intake commands. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
+This M3 development build adds a paired sword exchange, contact checks, three aspect ratios, two camera angles and synchronized sound effects to the shared adult rigs. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
 
 ## Start here
 
@@ -18,6 +18,44 @@ The first freeze compiles the trusted 5.0 worker. New freezes and verification n
 
 The 5.0 entry point is still `python legacy/agent.py`. Its normal release and review gates continue to apply. This build works with trusted local projects. Only run software from an installation you control. Keep personal state outside shared repositories, and back it up before recycling a workspace.
 
+## M3 · Night Shift
+
+Run the pilot with a local CPU from the extracted source directory. Use Python 3.10+, NumPy, SciPy, Pillow, a C++20 compiler, FFmpeg with libx264 and AAC, and ffprobe. The pilot uses original voxel geometry and locally synthesized effects. No downloads or media packs are needed. Use a separate output folder per project.
+
+```sh
+python v1.py doctor
+python v1.py fight-check
+python v1.py fight-pose 160
+python v1.py fight --out work/night-shift --start 120 --end 240 --budget 120
+python v1.py fight --out work/night-shift --edge 720 --budget 360
+python v1.py fight --out work/night-shift --edge 720 --budget 0
+python v1.py fight --out work/night-shift --aspect portrait --edge 540
+python v1.py fight --out work/night-shift --aspect square --edge 540
+python v1.py fight --out work/night-shift --angle oblique --start 120 --end 240
+```
+
+- **fight-check** computes both performers' poses and checks geometry, timing and all six camera variations without invoking the renderer. **fight-pose** returns the 48 kHz tick, joints, planted feet, face, weapon owner and grip for an absolute frame numbered 0 to 359. Both commands require NumPy and SciPy.
+- **fight** defaults to the full 360-frame, 30 fps landscape pilot at a 270 pixel short edge. Choose 270, 360, 540 or 720 with --edge, landscape, square or portrait with --aspect, and main or oblique with --angle. The two angles use the same performance. The preview action is fixed to Night Shift. This command does not migrate existing projects to a combat schema.
+- --start is inclusive and --end is exclusive. Ranges retain the original clock, so a 120–240 excerpt contains the impact at local frame 40. The generated effects WAV is an exact slice of the full stereo PCM mix. The --budget argument caps new frames. A new request requires enough budget for the whole range. Identical verified requests reuse the result. Partially overlapping ranges do not reuse frames. A zero frame budget still permits worker preparation and integrity checks.
+- Read result.movie, result.effects and result.receipt. The receipt records camera and range, source and environment digests, checked media hashes, frame counts, timing and checks. The renderer writes to a temporary directory before publishing the complete directory. Keep the files together. If a cached file fails verification use a fresh output directory. Do not delete a previous release to retry a preview.
+
+### How to read the action test
+
+The event schedule and the two local motion tracks are in core/fight.json. All frame indices start at zero. The guard approaches and turns during 0–119. The scout steps into the exchange at 120–239. The camera cuts to the scout at 240 and the guard's reaction at 312. The final exchange of looks is silent except for the environmental effects. Speech, narration and aligned visemes are scheduled for M4.
+
+| Event | Frame | Seconds |
+|---|---:|---:|
+| Windup | 140 | 4.667 |
+| Commitment | 153 | 5.100 |
+| Contact, sparks and sound onset | 160 | 5.333 |
+| Recoil | 163 | 5.433 |
+| Release | 171 | 5.700 |
+| Recovery | 200 | 6.667 |
+
+At contact the hands hold separate practice swords. The 4 cm blade depth determines the centre-line spacing between touching flats. Core checks require contact on frames 160–162, a bind error within 2 cm, timing within one frame, and planted sole and grip errors within 1 cm. The continuous check uses finite capsule axes moving linearly between consecutive sampled poses. A conservative distance bound catches possible contacts even if both endpoints are separated. It also checks a broad opposing pelvis-to-head capsule. These checks do not cover arbitrary mesh deformation, limb collisions or every point of a rotating blade. A possible extra contact fails validation.
+
+Camera checks project eyes and mouths for visible performers plus blade endpoints, hands and foot markers during the exchange. The minimum normalized margin is 2 percent of each screen dimension. This test checks framing only. Inspect the actual movie for occlusion, cloth intersections and readability before release.
+
 ## M2 · Preview the two adult rigs
 
 Run the following from the unzipped root. Pose and rig-check use NumPy and SciPy. Preview additionally needs the freeze dependencies, FFmpeg with libx264 and ffprobe. Use an output directory specific to your project, outside the imported source. Generated media, installed libraries, caches, external packs and compiled workers are excluded from this ZIP.
@@ -31,7 +69,7 @@ python v1.py preview --out work/night-shift --height 720 --fps 24 --budget 192
 python v1.py preview --out work/study --profile tall --motion block --controls controls/grip.json --angle 35
 ```
 
-The default reel is an eight-second silent study of a step sequence, a facial reaction and a two-handed guard. The two actors demonstrate the same motion separately. Paired blade contact is scheduled for M3. Output is the path in result.movie. Keep the adjacent JSON receipt to reuse an unchanged preview. A zero frame budget permits verified reuse only. Checking or compiling the local worker may still take time.
+The default reel is an eight-second silent study of a step sequence, a facial reaction and a two-handed guard. The two actors demonstrate the same motion separately. Use the M3 fight command for paired blade contact. Output is the path in result.movie. Keep the adjacent JSON receipt to reuse an unchanged preview. A zero frame budget permits verified reuse only. Checking or compiling the local worker may still take time.
 
 * Use --profile tall (1.88 m) or field (1.70 m). Height is measured from sole to skull in the neutral pose. Both profiles are available together in preview. Choose idle, turn, sit, step, reaction or block with --motion. Use a single profile for a custom pose. Preview uses a preset stage and dedicated cameras. Schema 2 story projects still use their original renderer and rigs.
 * The short edge is 270, 360, 540 or 720. The frame rate can be 12, 24 or 30. Single motions default to two seconds. Specify --frames for 1 to 360 samples, spanning the whole motion. The default uncached budget is 96 frames. --angle changes the camera azimuth by up to 75 degrees. Extreme angles and custom transforms need a framing check.

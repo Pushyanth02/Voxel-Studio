@@ -92,6 +92,7 @@ def evaluate(
     grip=None,
     clip=None,
     platform=(0, 0, 0),
+    stance=None,
 ):
     need(profile in CONFIG["profiles"] and motion in MOTIONS, "unknown profile or motion")
     need(0 <= phase <= 1 and math.isfinite(heading), "phase must be in [0,1]")
@@ -130,6 +131,12 @@ def evaluate(
         [sway * scale, p["hip"] - drop, stride - (0.395 * sit + 0.036 * raise_blade) * scale]
     )
     hips = yaw(0.22 * turn + (0.09 * gait if step else 0))
+    if stance is not None:
+        need(block and not step, "paired stance requires a weapon")
+        feet = stance["feet"]
+        plants = {key: v for key, v in feet.items() if abs(v[1]) < 1e-8}
+        pelvis = np.array([0.0, p["hip"] - stance["drop"], stance["advance"]])
+        hips = yaw(stance["hip_yaw"])
     # Keep planted soles in floor coordinates. Lower the pelvis to make both
     # legs reachable before asking the knee solver to reject an impossible step.
     for side, sign in SIDES.items():
@@ -146,6 +153,8 @@ def evaluate(
         + 0.24 * math.sin(2 * math.pi * t) * (motion == "reaction")
         - 0.14 * lead * raise_blade
     )
+    if stance is not None:
+        lean, twist, look = stance["lean"], stance["twist"], stance["look"]
     need(
         abs(math.degrees(twist)) <= LIMIT["chest_twist_deg"]
         and abs(math.degrees(look)) <= LIMIT["neck_twist_deg"],
@@ -157,6 +166,8 @@ def evaluate(
         @ yaw(look)
         @ Rotation.from_rotvec(X * (-lean + 0.045 * math.sin(2 * math.pi * t))).as_matrix()
     )
+    if stance is not None:
+        head = hips @ yaw(twist + look) @ Rotation.from_rotvec(X * stance["pitch"]).as_matrix()
     mapped = None
     if clip is not None:
         mapped = clip.sample(t)

@@ -270,12 +270,14 @@ def actor(scene, pose):
         blade(0, -0.183, 0, 0.072, 0.061, 0.069, GOLD)
         blade(0, base, 0, 0.303, 0.042, 0.082, GOLD)
         blade(0, base, 0.041, 0.066, 0.062, 0.02, 0x42CADA, 0.24)
-        blade(0, (tip + base) / 2, 0, 0.063, tip - base, 0.039, 0xC3DDFA)
-        blade(-0.023, (tip + base) / 2, 0.018, 0.015, tip - base, 0.012, 0xF6F8FD, 0.18)
-        blade(0.019, (tip + base) / 2, 0.018, 0.023, tip - base, 0.012, 0x6886AA)
+        blade(
+            0, (tip + base) / 2, 0, 0.063, tip - base, CONFIG["equipment"]["blade_depth"], 0xC3DDFA
+        )
+        blade(-0.023, (tip + base) / 2, 0.018, 0.015, tip - base, 0.004, 0xF6F8FD, 0.18)
+        blade(0.019, (tip + base) / 2, 0.018, 0.023, tip - base, 0.004, 0x6886AA)
 
 
-def station():
+def station(clock_height=2.117):
     stage = Boxes()
     add = stage.local(np.zeros(3), I)
     for x in range(-10, 11):
@@ -319,6 +321,8 @@ def station():
         add(0, y, -3.295, 12, 0.067, 0.175, RUST)
         add(0, y + 0.037, -3.216, 12, 0.017, 0.019, GOLD)
     for x in (-4.2, -2.1, 0, 2.1, 4.2):
+        if not x and clock_height > 2.5:
+            continue
         add(x, 1.68, -2.32, 0.194, 3.42, 0.24, 0x152F41)
         add(x, 1.68, -2.18, 0.091, 3.42, 0.084, 0x2C4C5F)
         for y in (0.18, 0.35, 2.21, 2.69):
@@ -337,17 +341,25 @@ def station():
     for k in range(36):
         ang = k * math.pi / 18
         for r, c, d in ((0.468, 0x263649, 0.115), (0.409, GOLD, 0.061), (0.36, 0xC18F47, 0.07)):
-            add(r * math.cos(ang), 2.117 + r * math.sin(ang), -2.026, d, d, 0.14, c, 0.18)
-    add(0, 2.117, -2.02, 0.64, 0.64, 0.11, 0xDB8938, 0.21)
+            add(r * math.cos(ang), clock_height + r * math.sin(ang), -2.026, d, d, 0.14, c, 0.18)
+    add(0, clock_height, -2.02, 0.64, 0.64, 0.11, 0xDB8938, 0.21)
     for k in range(12):
         ang = k * math.pi / 6
-        add(0.31 * math.cos(ang), 2.117 + 0.31 * math.sin(ang), -1.921, 0.034, 0.034, 0.031, INK)
+        add(
+            0.31 * math.cos(ang),
+            clock_height + 0.31 * math.sin(ang),
+            -1.921,
+            0.034,
+            0.034,
+            0.031,
+            INK,
+        )
     for v, l in (([0.53, 0.92, 0], 0.27), ([-0.85, 0.51, 0], 0.19)):
         stage.box(
-            [0, 2.117, -1.903] + unit(np.array(v)) * l / 2,
+            [0, clock_height, -1.903] + unit(np.array(v)) * l / 2,
             (0.032, l, 0.031),
             INK,
             axis_y(np.array(v)),
         )
-    add(0, 2.117, -1.879, 0.071, 0.071, 0.034, LEATHER)
+    add(0, clock_height, -1.879, 0.071, 0.071, 0.034, LEATHER)
     return "-4 %d\n" % len(stage.items) + stage.packet()

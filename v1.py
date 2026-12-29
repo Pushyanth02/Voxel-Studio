@@ -17,9 +17,10 @@ def run(argv):
     parser = Parser()
     parser.add_argument("--store", type=Path, default=ROOT / ".v1-state")
     sub = parser.add_subparsers(required=True, dest="cmd")
-    from core import rig_cli
+    from core import pilot, rig_cli
 
     rig_cli.options(sub)
+    pilot.options(sub)
     sub.add_parser("doctor")
     sub.add_parser("digest").add_argument("file", type=Path)
     audit = sub.add_parser("audit")
@@ -48,6 +49,8 @@ def run(argv):
         if name == "status":
             p.add_argument("--deep", action="store_true")
     a = parser.parse_args(argv)
+    if a.cmd in ("fight", "fight-check", "fight-pose"):
+        return pilot.perform(a)
     if a.cmd in ("rig-check", "pose", "preview"):
         return rig_cli.perform(a)
     if a.cmd == "digest":
@@ -71,7 +74,7 @@ def run(argv):
         from core.native import package
 
         return dict(
-            phase="M2",
+            phase="M3",
             rig_profiles=["tall", "field"],
             intake=["VOX", "GLB"],
             legacy_files=len(package()),
