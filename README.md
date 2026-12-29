@@ -1,6 +1,6 @@
-# Voxel Studio v1 · Phase 1
+# Voxel Studio v1 · Phase 2
 
-This development build adds project snapshots and asset intake (M0 and M1) to an intact Voxel Studio 5.0 installation. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
+This M2 development build adds shared adult rigs, motion controls and native CPU previews to the snapshot and intake commands. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
 
 ## Start here
 
@@ -17,6 +17,38 @@ python v1.py verify starter --against "working copy/starter" --budget 36
 The first freeze compiles the trusted 5.0 worker. New freezes and verification need a writable installation, C++20 compiler, NumPy, SciPy and Pillow (see legacy/requirements.txt). FFmpeg and ffprobe are used by 5.0 delivery. Doctor reports module and tool discovery. Status, export, rollback, intake, digest and audit use just the standard library. Prefix an operation with `--store PATH` to select a persistent local state directory outside the imported tree and legacy installation.
 
 The 5.0 entry point is still `python legacy/agent.py`. Its normal release and review gates continue to apply. This build works with trusted local projects. Only run software from an installation you control. Keep personal state outside shared repositories, and back it up before recycling a workspace.
+
+## M2 · Preview the two adult rigs
+
+Run the following from the unzipped root. Pose and rig-check use NumPy and SciPy. Preview additionally needs the freeze dependencies, FFmpeg with libx264 and ffprobe. Use an output directory specific to your project, outside the imported source. Generated media, installed libraries, caches, external packs and compiled workers are excluded from this ZIP.
+
+```sh
+python v1.py rig-check --samples 61
+python v1.py pose --motion block --phase 0.5 --profile field
+python v1.py preview --out work/night-shift
+python v1.py preview --out work/night-shift --budget 0
+python v1.py preview --out work/night-shift --height 720 --fps 24 --budget 192
+python v1.py preview --out work/study --profile tall --motion block --controls controls/grip.json --angle 35
+```
+
+The default reel is an eight-second silent study of a step sequence, a facial reaction and a two-handed guard. The two actors demonstrate the same motion separately. Paired blade contact is scheduled for M3. Output is the path in result.movie. Keep the adjacent JSON receipt to reuse an unchanged preview. A zero frame budget permits verified reuse only. Checking or compiling the local worker may still take time.
+
+* Use --profile tall (1.88 m) or field (1.70 m). Height is measured from sole to skull in the neutral pose. Both profiles are available together in preview. Choose idle, turn, sit, step, reaction or block with --motion. Use a single profile for a custom pose. Preview uses a preset stage and dedicated cameras. Schema 2 story projects still use their original renderer and rigs.
+* The short edge is 270, 360, 540 or 720. The frame rate can be 12, 24 or 30. Single motions default to two seconds. Specify --frames for 1 to 360 samples, spanning the whole motion. The default uncached budget is 96 frames. --angle changes the camera azimuth by up to 75 degrees. Extreme angles and custom transforms need a framing check.
+* Pose returns world coordinates in metres at --phase 0 to 1, 3×3 basis matrices, planted feet, face controls and an optional weapon axis. The shared definition in core/rig.json uses right-handed coordinates with Y up, forward +Z and actor right at negative X. Dotted .r and .l identify the actor's sides. Hair and accessories extend outside the skull measurement.
+* --controls accepts one JSON record with optional origin and platform translation vectors, heading in radians, face and grip. Face accepts blink, open and round in [0,1], brow and gaze in [-1,1]. Grip accepts center and axis in actor coordinates and a lead hand of -1 for right or 1 for left. It selects two-hand IK. Each sample runs independently. Use the JSON pose API for per-frame controls. The movie command applies a single override record to every sample.
+* rig-check measures reconstructed soles, stance drift and grip centres in metres. A 1 cm violation fails the command. Numerical joint error is distinct from pixel accuracy, costume clearance and deformation quality. The sit study lowers into a seated pose without a chair collision solver. Platform support covers translation. There is no automatic lip sync in this release.
+
+### Use an imported action
+
+First import an authorized, compatible GLB (see Local asset intake). Use the lock digest returned by intake, and keep the original filename in the imported directory.
+
+```sh
+python v1.py pose --asset work/knight --expect LOCK_SHA256 --clip Block --profile tall --phase 0.5
+python v1.py preview --asset work/knight --expect LOCK_SHA256 --clip Block --out work/knight-preview --profile field
+```
+
+This adapter reads named dense float TRS channels, including STEP, LINEAR with shortest-arc quaternion interpolation and CUBICSPLINE. It reconstructs world transforms and uses chest and head orientation changes and arm directions on the two rigid profiles. It expects the named .l and .r chains listed in core/rig.json, tested with the Knight control. It rejects missing or ambiguous actions and unsupported mapped transforms. Use an idle base for imported motion. Feet stay in the v1 stance. The adapter does not transfer the original mesh, skin weights, lower-body motion, morph animation or automatic weapon attachment. Uploaded source media and third-party character packs stay local.
 
 ## Agent contract
 
@@ -43,7 +75,7 @@ python v1.py audit "working copy/starter/v1-assets/knight" --expect LOCK_SHA256
 
 Use the lock_sha256 from intake. Each output directory stores an unchanged original and assets.lock.json with a detailed inventory and rights record. A repeat audit checks the lock, resource and coverage. Set require to expected coverage fields, e.g. actions, joints, morph_targets, sockets or clip_names, to catch a changed edition. Each child of a project's reserved v1-assets directory is audited during a new freeze. Swap a model in a separate working copy, freeze it, then use rollback and export to recover the previous model.
 
-Supported inputs are a single opaque VOX with RGBA or a self-contained GLB 2.0 with one BIN chunk, dense accessors and embedded PNG textures. Maximum input size is 32 MiB. Validation checks structure, references, animation dimensions, key times and declared coverage. It does not fully validate PNG decoding, bind poses or skin weights. Other formats, external resources, sparse accessors and glTF extensions need a separate adapter. Source axes, scales, pivots, joints, clips and materials stay in the original file. Socket names are candidates inferred from node names. No retargeting, rig playback, new renderer or speech synthesis is included. M2 will connect these inputs to the shared rig.
+Supported inputs are a single opaque VOX with RGBA or a self-contained GLB 2.0 with one BIN chunk, dense accessors and embedded PNG textures. Maximum input size is 32 MiB. Validation checks structure, references, animation dimensions, key times and declared coverage. It does not fully validate PNG decoding, bind poses or skin weights. Other formats, external resources, sparse accessors and glTF extensions need a separate adapter. Source axes, scales, pivots, joints, clips and materials stay in the original file. Socket names are candidates inferred from node names. The optional M2 motion reader below uses a subset of the inventoried data.
 
 ## Repeat the tests
 

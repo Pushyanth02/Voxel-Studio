@@ -1,0 +1,14 @@
+{
+ "schema":"voxel.rig/1", "space":"metres, Y up, +Z forward, right-handed",
+ "sides":{"r":-1,"l":1},
+ "limits":{"margin":0.0001,"contact":0.01,"knee_deg":151,"elbow_deg":155,"chest_twist_deg":50,"neck_twist_deg":75},
+ "poles":{"knee":[0,0,1],"elbow":[0.75,-1,-0.48]},
+ "profiles":{
+  "tall":{"height":1.88,"head":0.36,"shoulder":1.48,"half_width":0.235,"hip":0.965,"stance":0.122,"sole":0.092,"thigh":0.455,"shin":0.435,"upper_arm":0.32,"forearm":0.27,"palm":0.068},
+  "field":{"height":1.70,"head":0.34,"shoulder":1.34,"half_width":0.202,"hip":0.878,"stance":0.108,"sole":0.084,"thigh":0.414,"shin":0.398,"upper_arm":0.29,"forearm":0.25,"palm":0.06}
+ },
+ "face":{"eye":[0.213,0.485,0.47],"mouth":[0,0.231,0.469]},
+ "equipment":{"grip_spacing":0.158,"blade_base":0.168,"blade_tip":1.008},
+ "clearance_radii":{"forearm":0.061,"shin":0.075,"thigh":0.089,"upper_arm":0.071},
+ "mapping":{"shoulder":"upperarm","elbow":"lowerarm","wrist":"wrist","slot":"handslot","chest":"chest","head":"head"}
+}
