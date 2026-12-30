@@ -50,14 +50,38 @@ def run(argv):
             p.add_argument("--revision")
         if name == "status":
             p.add_argument("--deep", action="store_true")
+    for cmd in (
+        "rig-check",
+        "pose",
+        "preview",
+        "fight-check",
+        "fight-pose",
+        "fight",
+        "speech",
+        "picture-scout",
+    ):
+        sub.choices[cmd].add_argument("--style", choices=("block", "cinematic"), default="block")
+    for cmd in ("speech", "fight", "picture-scout"):
+        sub.choices[cmd].add_argument("--guard-look")
+        sub.choices[cmd].add_argument("--scout-look")
     a = parser.parse_args(argv)
+    if hasattr(a, "guard_look"):
+        a.looks = {}
+        if a.guard_look is not None or a.scout_look is not None:
+            from core.block import LOOKS
+
+            need(a.style == "block", "wardrobes need block style")
+            for role, look in (("guard", a.guard_look), ("scout", a.scout_look)):
+                if look is not None:
+                    need(look in LOOKS, "unknown wardrobe")
+                    a.looks[role] = look
     if a.cmd in ("picture-plan", "picture-check", "picture-scout", "skin-study"):
         return review.perform(a)
     if a.cmd.startswith("speech"):
         return voice_cli.perform(a)
     if a.cmd in ("fight", "fight-check", "fight-pose"):
         return pilot.perform(a)
-    if a.cmd in ("rig-check", "pose", "preview"):
+    if a.cmd in ("rig-check", "pose", "preview", "lineup"):
         return rig_cli.perform(a)
     if a.cmd == "digest":
         from core.store import file_hash
@@ -80,7 +104,9 @@ def run(argv):
         from core.native import package
 
         return dict(
-            phase="M5",
+            phase="M5.1",
+            body_styles=["block", "cinematic"],
+            default_style="block",
             optional_speech={name: bool(util.find_spec(name)) for name in ("pocketsphinx", "vosk")},
             rig_profiles=["tall", "field"],
             intake=["VOX", "GLB"],

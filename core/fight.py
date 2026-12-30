@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-from .rig import CONFIG, SIDES, N, contact, ease, evaluate
+from .rig import CONFIG, SIDES, N, contact, ease, evaluate, dimensions
 from .store import need
 
 PLAN = json.loads(Path(__file__).with_suffix(".json").read_text())
@@ -39,9 +39,9 @@ def curves(role):
 TRACKS = {k: curves(k) for k in ROLES}
 
 
-def performance(f, role):
+def performance(f, role, style="cinematic"):
     profile, sign, x0 = ROLES[role]
-    p = CONFIG["profiles"][profile]
+    p = dimensions(profile, style)
     guard = role == "guard"
     advance, drop, lean, twist, reach, height, deg, offset = TRACKS[role](f)
     angle = math.radians(deg)
@@ -60,7 +60,11 @@ def performance(f, role):
     for side, k in SIDES.items():
         front = k == sign
         feet[side] = np.array(
-            [k * (p["stance"] + 0.047), air if front else 0.0, 0.191 + foot if front else -0.235]
+            [
+                k * (p["stance"] + 0.047),
+                air if front else 0.0,
+                (0.191 + foot if front else -0.235) * (0.78 if style == "block" else 1),
+            ]
         )
     inhale = math.sin(f * 0.127 + sign) * 0.007 * (1 - blend(f, 135, 150) + blend(f, 182, 205))
     start = CUT["listener"] if guard else CUT["answer"]
@@ -92,6 +96,7 @@ def performance(f, role):
     )
     pose = evaluate(
         profile,
+        style=style,
         phase=(f - 120) / 240,
         origin=(x0, 0, 0),
         heading=sign * math.pi / 2,
@@ -104,7 +109,7 @@ def performance(f, role):
     return pose
 
 
-def stage(f):
+def stage(f, style="cinematic"):
     need(0 <= f < COUNT, "frame outside pilot")
     if f < CUT["exchange"]:
         if f < 78:
@@ -112,6 +117,7 @@ def stage(f):
                 "tall",
                 "step",
                 f / 77,
+                style=style,
                 origin=(-1.99, 0, -0.33),
                 heading=1.17,
                 face={"gaze": 0.18, "brow": -0.26},
@@ -122,6 +128,7 @@ def stage(f):
                 "tall",
                 "turn",
                 u * 0.245,
+                style=style,
                 origin=(-1.19, 0, 0),
                 heading=0.26,
                 face={
@@ -131,7 +138,7 @@ def stage(f):
                 },
             )
         return {"guard": pose}
-    return {name: performance(f, name) for name in ROLES}
+    return {name: performance(f, name, style) for name in ROLES}
 
 
 def blade(pose):

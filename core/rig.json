@@ -7,6 +7,12 @@
   "tall":{"height":1.88,"head":0.36,"shoulder":1.48,"half_width":0.235,"hip":0.965,"stance":0.122,"sole":0.092,"thigh":0.455,"shin":0.435,"upper_arm":0.32,"forearm":0.27,"palm":0.068},
   "field":{"height":1.70,"head":0.34,"shoulder":1.34,"half_width":0.202,"hip":0.878,"stance":0.108,"sole":0.084,"thigh":0.414,"shin":0.398,"upper_arm":0.29,"forearm":0.25,"palm":0.06}
  },
+ "block":{
+  "units":32,"head":8,"shoulder":23,"hip":12,"stance":2,"sole":1.35,
+  "thigh":5.45,"shin":5.2,"upper_arm":5.2,"forearm":4.85,"palm":0.95,
+  "arm_width":{"tall":4,"field":3.25},
+  "face":{"eye":[0.25,0.4375,0.5],"mouth":[0,0.1875,0.5]}
+ },
  "face":{"eye":[0.213,0.485,0.47],"mouth":[0,0.231,0.469]},
  "equipment":{"grip_spacing":0.158,"blade_depth":0.040,"blade_base":0.168,"blade_tip":1.008},
  "clearance_radii":{"forearm":0.061,"shin":0.075,"thigh":0.089,"upper_arm":0.071},

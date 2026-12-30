@@ -18,6 +18,20 @@ MOTIONS = ("idle", "step", "turn", "sit", "block", "reaction")
 FACE = {"blink": (0, 1), "open": (0, 1), "round": (0, 1), "brow": (-1, 1), "gaze": (-1, 1)}
 
 
+def dimensions(profile, style):
+    need(style in ("block", "cinematic") and profile in CONFIG["profiles"], "unknown rig")
+    original = CONFIG["profiles"][profile]
+    if style == "cinematic":
+        return original
+    grid = CONFIG["block"]
+    u = original["height"] / grid["units"]
+    spec = {key: grid[key] * u for key in original if key in grid}
+    width = grid["arm_width"][profile] * u
+    return dict(
+        spec, height=original["height"], half_width=4 * u + width / 2, arm_width=width, unit=u
+    )
+
+
 def unit(v):
     n = N(v)
     need(math.isfinite(n) and n > 1e-8, "zero or nonfinite direction")
@@ -59,7 +73,7 @@ def validate(a, b, joint, tip, pole, kind):
 
 def contact(pose):
     """Use resolved geometry, independent of the requested end point."""
-    p = CONFIG["profiles"][pose["profile"]]
+    p = dimensions(pose["profile"], pose.get("style", "cinematic"))
     j = pose["joints"]
     errors = {"sole": [], "grip": []}
     for side in SIDES:
@@ -93,10 +107,14 @@ def evaluate(
     clip=None,
     platform=(0, 0, 0),
     stance=None,
+    style="cinematic",
 ):
     need(profile in CONFIG["profiles"] and motion in MOTIONS, "unknown profile or motion")
     need(0 <= phase <= 1 and math.isfinite(heading), "phase must be in [0,1]")
-    p = CONFIG["profiles"][profile]
+    p = dimensions(profile, style)
+    square = style == "block"
+    face_spec = CONFIG["block"]["face"] if square else CONFIG["face"]
+    straight = square and motion in ("idle", "reaction") and grip is None and clip is None
     scale = p["height"] / 1.88
     t = phase
     sit = math.sin(math.pi * t) ** 2 if motion == "sit" else 0
@@ -120,7 +138,8 @@ def evaluate(
                     travel += (min(k + 1, 3) - max(0, k - 1)) * 0.29 * u
                     lift += 0.094 * math.sin(math.pi * u)
         z = travel + 0.085 * sign if block else travel
-        x = sign * (p["stance"] + scale * (0.029 + 0.055 * block))
+        spread = (0 if straight else 0.018) if square else 0.029
+        x = sign * (p["stance"] + scale * (spread + 0.055 * block))
         feet[side] = np.array([x, lift * scale, z * scale])
         if lift <= 1e-8:
             plants[side] = feet[side].copy()
@@ -142,6 +161,8 @@ def evaluate(
     for side, sign in SIDES.items():
         h = pelvis + hips[:, 0] * p["stance"] * sign
         ankle = feet[side] + p["sole"] * Y
+        if straight:
+            continue
         r = p["thigh"] + p["shin"] - 0.006
         d2 = r * r - np.sum((h - ankle)[[0, 2]] ** 2)
         need(d2 > 0, "unreachable stance")
@@ -220,11 +241,21 @@ def evaluate(
     for side, sign in SIDES.items():
         hip = pelvis + hips[:, 0] * sign * p["stance"]
         pole = hips @ np.array(CONFIG["poles"]["knee"])
-        knee, end = limb(p["thigh"], p["shin"], feet[side] + Y * p["sole"] - hip, pole, "knee")
+        if straight:
+            knee, end = -p["thigh"] * Y, -(p["thigh"] + p["shin"]) * Y
+        else:
+            knee, end = limb(p["thigh"], p["shin"], feet[side] + Y * p["sole"] - hip, pole, "knee")
         ankle = hip + end
         clavicle = shoulder + chest[:, 0] * sign * 0.055 * scale
         arm = shoulder + chest[:, 0] * sign * p["half_width"]
-        if mapped is not None:
+        if square and not block and mapped is None:
+            # One straight column at rest. Swing from the inset shoulder pivot.
+            angle = -2.24 * (feet[side][2] - stride) if step else 1.19 * sit
+            direction = chest @ np.array([0.0, -math.cos(angle), math.sin(angle)])
+            elbow = arm + direction * p["upper_arm"]
+            wrist = elbow + direction * p["forearm"]
+            palm = wrist + direction * p["palm"]
+        elif mapped is not None:
             dirs = mapped[side]
             elbow = arm + dirs[0] * p["upper_arm"]
             wrist = elbow + dirs[1] * p["forearm"]
@@ -235,7 +266,7 @@ def evaluate(
                 # Protract the clavicle within its anatomical travel.
                 delta = target - arm
                 arm = arm + unit(delta) * min(
-                    0.036 * scale,
+                    (0.076 if square else 0.036) * scale,
                     max(0, N(delta) - p["upper_arm"] - p["forearm"] - p["palm"] + 0.015),
                 )
                 hand = unit(target - arm)
@@ -259,16 +290,16 @@ def evaluate(
             hip=hip,
             knee=hip + knee,
             ankle=ankle,
-            toe=ankle + Z * 0.146 * scale - Y * p["sole"],
+            toe=ankle + Z * (2 * p["unit"] if square else 0.146 * scale) - Y * p["sole"],
             clavicle=clavicle,
             shoulder=arm,
             elbow=elbow,
             wrist=wrist,
             palm=palm,
-            eye=neck + head @ (np.array(CONFIG["face"]["eye"]) * [sign, 1, 1]) * p["head"],
+            eye=neck + head @ (np.array(face_spec["eye"]) * [sign, 1, 1]) * p["head"],
         ).items():
             j[label + "." + side] = point
-    j["mouth"] = neck + head @ np.array(CONFIG["face"]["mouth"]) * p["head"]
+    j["mouth"] = neck + head @ np.array(face_spec["mouth"]) * p["head"]
     expr = dict(
         blink=max(0, 1 - abs(t - 0.34) * 30),
         open=0.0,
@@ -295,6 +326,7 @@ def evaluate(
     if weapon:
         weapon = {"lead": lead, "center": origin + floor + basis @ center, "axis": basis @ axis}
     pose = dict(
+        style=style,
         profile=profile,
         phase=t,
         motion=motion if clip is None else clip.name,
@@ -312,16 +344,17 @@ def serial(pose):
     return json.loads(json.dumps(pose, default=lambda x: x.tolist(), allow_nan=False))
 
 
-def check(samples=61):
+def check(samples=61, style="cinematic"):
     need(9 <= samples <= 601, "choose 9 to 601 samples")
     results = {}
-    for profile, p in CONFIG["profiles"].items():
+    for profile in CONFIG["profiles"]:
+        p = dimensions(profile, style)
         for motion in MOTIONS:
             errors = {"sole": [], "grip": []}
             planted = {}
             drift = []
             for i in range(samples):
-                pose = evaluate(profile, motion, i / (samples - 1))
+                pose = evaluate(profile, motion, i / (samples - 1), style=style)
                 for side in SIDES:
                     if side not in pose["plants"]:
                         planted.pop(side, None)
@@ -336,4 +369,10 @@ def check(samples=61):
             results[profile + "." + motion] = {
                 k: dict(count=len(v), max_m=max(v, default=0.0)) for k, v in errors.items()
             }
-    return dict(rig_sha256=digest(stable(CONFIG)), poses=len(results) * samples, contacts=results)
+    return dict(
+        style=style,
+        dimensions={k: dimensions(k, style) for k in CONFIG["profiles"]},
+        rig_sha256=digest(stable([CONFIG, style])),
+        poses=len(results) * samples,
+        contacts=results,
+    )

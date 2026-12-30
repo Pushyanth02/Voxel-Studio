@@ -23,7 +23,18 @@ from .store import (
 )
 
 
-def frame(number, t, mode="reel", profile="both", angle=0, clip=None, controls=None, seconds=None):
+def frame(
+    number,
+    t,
+    mode="reel",
+    profile="both",
+    angle=0,
+    clip=None,
+    controls=None,
+    seconds=None,
+    style="cinematic",
+    look=None,
+):
     scene = Boxes()
     close = False
     if mode == "reel":
@@ -47,8 +58,8 @@ def frame(number, t, mode="reel", profile="both", angle=0, clip=None, controls=N
         heading = -side * (0.09 if motion == "block" else 0.22) if two else -0.38
         options = {"origin": origin, "heading": heading}
         options.update(controls or {})
-        pose = evaluate(name, motion, u, clip=clip, **options)
-        actor(scene, pose)
+        pose = evaluate(name, motion, u, clip=clip, style=style, **options)
+        actor(scene, pose, look)
     if close:
         target = [-0.136, 1.48, 0]
         height = 0.748 - 0.112 * ease(u)
@@ -85,7 +96,21 @@ def frame(number, t, mode="reel", profile="both", angle=0, clip=None, controls=N
     )
 
 
-def preview(out, mode, profile, angle, height, fps, frames, budget, clip=None, controls=None):
+def preview(
+    out,
+    mode,
+    profile,
+    angle,
+    height,
+    fps,
+    frames,
+    budget,
+    clip=None,
+    controls=None,
+    style="cinematic",
+    look=None,
+    studio=False,
+):
     need(
         height in (270, 360, 540, 720)
         and fps in (12, 24, 30)
@@ -93,8 +118,20 @@ def preview(out, mode, profile, angle, height, fps, frames, budget, clip=None, c
         and budget >= 0,
         "invalid preview settings",
     )
+    if studio or look:
+        from .block import LOOKS
+
+        need(
+            style == "block" and profile != "both" and (look is None or look in LOOKS),
+            "select one block profile and a valid look",
+        )
+    if studio:
+        need(
+            not clip and not controls and mode in (*MOTIONS, "spin"),
+            "studio needs a built-in motion or spin",
+        )
     need(
-        mode in (*MOTIONS, "reel")
+        (mode in (*MOTIONS, "reel") or (studio and mode == "spin"))
         and profile in (*CONFIG["profiles"], "both")
         and abs(angle) <= 75,
         "invalid shot",
@@ -115,7 +152,20 @@ def preview(out, mode, profile, angle, height, fps, frames, budget, clip=None, c
         tools[tool] = file_hash(Path(exe))
     environment, worker = pin()
     width = height * 16 // 9
+    command = [worker, str(width), "render", str(height)]
+    if studio:
+        from . import lineup
+        from .picture import build, plan
+
+        spec = plan("landscape", height, "film")
+        worker = build(environment)
+        command = [worker, str(width), str(height), "2", str(spec["lanes"])]
+        look = look or ("guard" if profile == "tall" else "scout")
     config = dict(
+        style=style,
+        look=look,
+        studio=studio,
+        worker=file_hash(worker),
         motion=mode,
         profile=profile,
         angle=angle,
@@ -142,16 +192,24 @@ def preview(out, mode, profile, angle, height, fps, frames, budget, clip=None, c
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             path = Path(tmp) / "motion.mp4"
             with tempfile.TemporaryFile(dir=tmp) as packets:
-                packets.write(station().encode())
+                packets.write((lineup.HEADER if studio else station()).encode())
                 for i in range(frames):
-                    packets.write(
-                        frame(
-                            i, i / max(1, frames - 1), mode, profile, angle, clip, controls, i / fps
-                        ).encode()
-                    )
+                    t = i / max(1, frames - 1)
+                    if studio:
+                        spin = math.radians(angle) + (
+                            2 * math.pi * i / frames if mode == "spin" else 0
+                        )
+                        data = lineup.packet(
+                            i, t, look, profile, spin, "idle" if mode == "spin" else mode
+                        )
+                    else:
+                        data = frame(
+                            i, t, mode, profile, angle, clip, controls, i / fps, style, look
+                        )
+                    packets.write(data.encode())
                 packets.seek(0)
                 with sp.Popen(
-                    [worker, str(width), "render", str(height)],
+                    command,
                     stdin=packets,
                     stdout=sp.PIPE,
                     env=dict(os.environ, VOXEL_CPU_THREADS="1"),

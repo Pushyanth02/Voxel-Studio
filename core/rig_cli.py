@@ -7,6 +7,13 @@ from .store import need, path_checked
 
 
 def options(sub):
+    card = sub.add_parser("lineup")
+    card.add_argument("--out", type=Path, required=True)
+    card.add_argument("--edge", type=int, choices=(270, 360, 540, 720, 1080), default=720)
+    card.add_argument("--memory-mb", type=int)
+    card.add_argument("--budget", type=int, default=1)
+    card.add_argument("--look")
+    card.add_argument("--profile", choices=["tall", "field"], default="tall")
     check = sub.add_parser("rig-check")
     check.add_argument("--samples", type=int, default=61)
     for name in ("pose", "preview"):
@@ -23,6 +30,8 @@ def options(sub):
             p.add_argument("--fps", type=int, default=12)
             p.add_argument("--frames", type=int)
             p.add_argument("--budget", type=int, default=96)
+            p.add_argument("--look")
+            p.add_argument("--studio", action="store_true")
             p.add_argument("--angle", type=float, default=0)
         else:
             p.add_argument("--phase", type=float, default=0)
@@ -36,7 +45,11 @@ def perform(a):
     from .rig import check, evaluate, serial
 
     if a.cmd == "rig-check":
-        return check(a.samples)
+        return check(a.samples, a.style)
+    if a.cmd == "lineup":
+        from .lineup import render
+
+        return render(a)
     clip = None
     if any(v is not None for v in (a.clip, a.asset, a.expect)):
         need(a.clip and a.asset and a.expect, "supply --asset, --expect and --clip together")
@@ -52,11 +65,23 @@ def perform(a):
     if a.cmd == "preview":
         from .preview import preview
 
-        duration = clip.duration if clip else 8 if a.motion in (None, "reel") else 2
+        if (a.studio or a.look) and a.profile == "both":
+            a.profile = "tall"
+        duration = (
+            clip.duration
+            if clip
+            else 3
+            if a.studio
+            else 2
+            if a.look
+            else 8
+            if a.motion in (None, "reel")
+            else 2
+        )
         frames = a.frames if a.frames is not None else max(1, round(duration * a.fps))
         return preview(
             a.out,
-            a.motion or ("idle" if clip else "reel"),
+            a.motion or ("idle" if clip else "spin" if a.studio else "idle" if a.look else "reel"),
             a.profile,
             a.angle,
             a.height,
@@ -65,5 +90,10 @@ def perform(a):
             a.budget,
             clip,
             controls,
+            style=a.style,
+            look=a.look,
+            studio=a.studio,
         )
-    return serial(evaluate(a.profile, a.motion or "idle", a.phase, clip=clip, **controls))
+    return serial(
+        evaluate(a.profile, a.motion or "idle", a.phase, clip=clip, style=a.style, **controls)
+    )

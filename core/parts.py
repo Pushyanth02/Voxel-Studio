@@ -55,7 +55,15 @@ class Boxes:
         )
 
 
-def actor(scene, pose):
+def actor(scene, pose, look=None):
+    if pose.get("style") == "block":
+        from .block import draw
+
+        draw(scene, pose, look)
+        weapon(scene, pose)
+        return
+    if look is not None:
+        raise ValueError("wardrobes require block style")
     j, f = pose["joints"], pose["frames"]
     p = CONFIG["profiles"][pose["profile"]]
     tall = pose["profile"] == "tall"
@@ -285,6 +293,10 @@ def actor(scene, pose):
         hand(0, 0, 0, 0.135, 0.132, 0.14, LEATHER)
         for a in (-1, 0, 1):
             hand(0, a * 0.041, 0.061, 0.115, 0.034, 0.042, 0x874329 if tall else skin)
+    weapon(scene, pose)
+
+
+def weapon(scene, pose):
     if pose["weapon"]:
         w = pose["weapon"]
         blade = scene.local(w["center"], axis_y(w["axis"]))

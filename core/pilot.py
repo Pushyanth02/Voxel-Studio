@@ -56,9 +56,13 @@ def perform(args):
     from .rig import serial
 
     if args.cmd == "fight-check":
-        return verify()
+        from functools import lru_cache
+
+        return verify(lru_cache(maxsize=360)(lambda i: stage(i, args.style)), args.style == "block")
     if args.cmd == "fight-pose":
-        return dict(frame=args.frame, tick=args.frame * SAMPLES, cast=serial(stage(args.frame)))
+        return dict(
+            frame=args.frame, tick=args.frame * SAMPLES, cast=serial(stage(args.frame, args.style))
+        )
     return render(
         args.out,
         args.aspect,
@@ -68,11 +72,26 @@ def perform(args):
         args.end,
         args.budget,
         quality=args.quality,
+        style=args.style,
+        looks=args.looks,
         cap=args.memory_mb,
     )
 
 
-def render(out, aspect, angle, edge, start, end, budget, faces=None, quality="classic", cap=None):
+def render(
+    out,
+    aspect,
+    angle,
+    edge,
+    start,
+    end,
+    budget,
+    faces=None,
+    quality="classic",
+    cap=None,
+    style="cinematic",
+    looks=None,
+):
     from .direction import ANGLES, ASPECTS, packet
     from .fight import COUNT, EVENT, FPS, PLAN, SAMPLES
     from .foley import wav
@@ -101,6 +120,8 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None, quality="cl
     if detailed:
         worker = build(environment)
     config = dict(
+        looks=looks or {},
+        style=style,
         quality=profile["mode"],
         worker_sha256=file_hash(worker),
         schema="voxel.fight/1",
@@ -118,6 +139,7 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None, quality="cl
             name: file_hash(Path(__file__).with_name(name + ".py"))
             for name in [
                 "pilot",
+                "block",
                 "picture",
                 "direction",
                 "detail",
@@ -140,7 +162,7 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None, quality="cl
     root = path_checked(out / key)
     result = dict(
         movie=str(root / "pilot.mp4"),
-        picture=profile,
+        picture=dict(profile, style=style, looks=looks or {}),
         effects=str(root / "effects.wav"),
         receipt=str(root / "receipt.json"),
         frames=end - start,
@@ -162,7 +184,7 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None, quality="cl
 
         from .fight import stage
 
-        sampler = lru_cache(maxsize=COUNT)(stage)
+        sampler = lru_cache(maxsize=COUNT)(lambda i: stage(i, style))
         report = verify(sampler, detailed)
         if faces is not None:
             from .acting import acting
@@ -182,7 +204,7 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None, quality="cl
                 else:
                     packets.write(station(2.98).encode())
                 for i in range(start, end):
-                    packets.write(packet(i, aspect, angle, sampler, detailed).encode())
+                    packets.write(packet(i, aspect, angle, sampler, detailed, looks).encode())
                 packets.seek(0)
                 command = [worker, str(width), "render", str(height)]
                 if detailed:

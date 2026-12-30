@@ -94,14 +94,14 @@ def sparks(scene, f, detailed=False):
     )
 
 
-def packet(f, aspect="landscape", angle="main", sampler=stage, detailed=False):
+def packet(f, aspect="landscape", angle="main", sampler=stage, detailed=False, looks=None):
     poses = sampler(f)
     scene = Boxes()
     for name, p in poses.items():
         if f >= CUT["answer"] and name != ("scout" if f < CUT["listener"] else "guard"):
             continue
-        actor(scene, p)
-        if detailed:
+        actor(scene, p, (looks or {}).get(name))
+        if detailed and p.get("style") != "block":
             from .detail import trim
 
             trim(scene, p)

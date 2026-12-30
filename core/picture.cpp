@@ -73,8 +73,34 @@ inline float visibility(V p,V n,float nd) {
   return 1-.086f*blocked;
 }
 
+// Seamless studio cyclorama. Project each shoe onto the floor for contact shade.
+vector<V> shoes;
+bool studio=false;
+inline V backdrop(int x, int y, V ray) {
+  float u=float(x)/ww-.50f,v=float(y)/hh;
+  float glow=sat(1-2.7f*abs(v-.48f))*(1-.65f*u*u);
+  V c=mix(V{114,202,235},V{217,243,254},glow);
+  if(ray.y<-.01f) {
+    V p=eye+ray*(-eye.y/ray.y);
+    if(abs(p.z)<4){
+      float shade=0;
+      for(auto q:shoes){
+        float dx=p.x-q.x,dz=p.z-q.z;
+        float a=dx*dx+dz*dz;
+        if(a>1.9f)continue;
+        float near=1.f/(1.f+24.f*a);
+        float far=1.f/(1.f+4.f*((dx-.14f)*(dx-.14f)+dz*dz));
+        shade+=near*near*.62f+far*far*.21f;
+      }
+      c=mix(c,V{21,66,107},sat(shade));
+    }
+  }
+  return c;
+}
+
 inline V shade(int x,int y,int i,V ray) {
   const float iz=depth[i];
+  if(iz<=0 && studio) return backdrop(x,y,ray);
   if(iz<=0) return mix(sky,fog,sat(.55f-ray.y*.84f))+V{3,4,10};
   const Surf &s=surf[mat[i]];
   float z=1/iz;
@@ -119,6 +145,11 @@ inline V shade(int x,int y,int i,V ray) {
     }
   }
   c=c*(1-.042f*ao);
+  if(studio){
+    float fill=.58f+.07f*n.y+.045f*n.x;
+    float gain=fill+max(0.f,n.dot(sun))*(.23f+.47f*sh);
+    return s.base*(gain*(1-.032f*ao))+V{7,13,19}*(.17f+rim*.6f);
+  }
   if(floor) {
     int px=x/aa, py=y/aa;
     float ripple=waveY[py]+waveX[px];
@@ -135,7 +166,13 @@ inline V shade(int x,int y,int i,V ray) {
 
 void drawFrame() {
   for(auto& b:objs) material(b);
-  if(eye.y<2.1f && focus>3) mirror();
+  if(studio) {
+    shoes.clear();
+    for(auto& b:objs)
+      if(b.c.x==38 && b.c.y==28 && b.c.z==36 && b.m.p.y<.075f)
+        shoes.push_back(b.m.p);
+  }
+  if(!studio && eye.y<2.1f && focus>3) mirror();
   else fill(reflection.begin(),reflection.end(),sky);
   buffers(width*aa,height*aa);
   setEnd=scenery.size();
@@ -176,13 +213,14 @@ void drawFrame() {
       int i=y*width+x;
       float u=(x-width*.5f)/width, v=(y-height*.5f)/height;
       V base=image[i];
-      if(focus<3) {
+      if(!studio && focus<3) {
         float iz=depth[(y*ww+x)*aa];
         float amount=iz>0 ? sat((1/iz-focus-.39f)*.53f) : 1.f;
         base=mix(base,sample(defocus,x,y),amount*.78f);
       }
       V c=(base+sample(bloom,x,y)*.33f)*(1-.48f*(u*u+v*v));
-      auto film=[&](float a){ return lut.aces[clamp(int(8*a),0,4095)]; };
+      if(studio)c=base*(1-.13f*(u*u+v*v));
+      auto film=[&](float a){ if(studio)return (unsigned char)clamp(a+.5f,0.f,255.f); return lut.aces[clamp(int(8*a),0,4095)]; };
       rgb[i*3]=film(c.x);rgb[i*3+1]=film(c.y);rgb[i*3+2]=film(c.z);
     }
   });
@@ -216,7 +254,8 @@ void render(int w,int h,int coverage) {
     auto rig=readLighting();
     int frame=code();
     age=number();
-    if(frame<0||code()!=5) throw runtime_error("unknown pilot");
+    int sceneId=code(); studio=sceneId==6;
+    if(frame<0||(!studio && sceneId!=5)) throw runtime_error("unknown pilot");
     V from=xyz(), to=xyz();
     float height=number(),bank=number();
     if(height<.1f||(from-to).cross(Y).len()<.01f) throw runtime_error("invalid lens");

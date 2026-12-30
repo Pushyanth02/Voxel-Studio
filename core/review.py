@@ -163,7 +163,7 @@ def impulse(left, center, right):
     return float(np.mean(((a > 18) & (b > 18)) | ((a < -18) & (b < -18))))
 
 
-def scan(stream, w, h, aspect, detailed):
+def scan(stream, w, h, aspect, detailed, style="cinematic"):
     import numpy as np
     from .direction import margin
     from .fight import stage
@@ -190,7 +190,7 @@ def scan(stream, w, h, aspect, detailed):
             low.append(i)
         clipping.append(float(np.mean(plane >= 253)))
         detail.append(float(np.mean(np.abs(np.diff(plane, axis=1)))))
-        poses = stage(i)
+        poses = stage(i, style)
         margins.append(margin(i, aspect, "main", poses, detailed))
         if 78 <= i < 120 or i >= 240:
             (x, y), span = face(i, poses, aspect, w, h, detailed)
@@ -305,7 +305,14 @@ def inspect(args):
     ]
     with sp.Popen(command, stdout=sp.PIPE) as proc:
         try:
-            stats = scan(proc.stdout, w, h, args.aspect, args.quality != "classic")
+            stats = scan(
+                proc.stdout,
+                w,
+                h,
+                args.aspect,
+                args.quality != "classic",
+                config.get("style", "cinematic"),
+            )
             need(proc.wait(timeout=15) == 0, "decode error")
         finally:
             if proc.poll() is None:
@@ -326,6 +333,7 @@ def inspect(args):
     need(file_hash(movie) == sha, "movie changed during review")
     result = dict(
         schema=SCHEMA,
+        style=config.get("style", "cinematic"),
         identity=identity,
         automatic_pass=all(checks.values()),
         checks=checks,

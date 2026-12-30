@@ -34,17 +34,19 @@ def render(args, shots):
     profile = plan(args.aspect, args.edge, args.quality, args.memory_mb)
     detailed = profile["mode"] != "classic"
     lines, _ = prepare(args.script, load(args.script))
-    sampler = acting(stage, compile_tracks(lines)["faces"])
+    sampler = acting(lambda i: stage(i, args.style), compile_tracks(lines)["faces"])
     w, h = profile["width"], profile["height"]
     scene = station(2.65, midnight=True) + architecture() if detailed else station(2.98)
     inputs = (
-        scene + "".join(packet(i, args.aspect, "main", sampler, detailed) for i in shots)
+        scene
+        + "".join(packet(i, args.aspect, "main", sampler, detailed, args.looks) for i in shots)
     ).encode()
     env, worker = pin()
     if detailed:
         worker = build(env)
     cfg = dict(
         schema="voxel.scout/1",
+        style=args.style,
         width=w,
         height=h,
         aspect=args.aspect,
@@ -61,7 +63,7 @@ def render(args, shots):
         sheet=str(folder / "sheet.png"),
         receipt=str(folder / "receipt.json"),
         frames=list(shots),
-        picture=profile,
+        picture=dict(profile, style=args.style, looks=args.looks),
     )
     with guard(root):
         if folder.exists():

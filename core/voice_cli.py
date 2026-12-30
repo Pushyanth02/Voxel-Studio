@@ -162,6 +162,8 @@ def deliver(args, cfg, lines, tracks, report):
             args.budget,
             faces=tracks["faces"],
             quality=args.quality,
+            style=args.style,
+            looks=args.looks,
             cap=args.memory_mb,
         )
     config = dict(

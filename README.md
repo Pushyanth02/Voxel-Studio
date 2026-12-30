@@ -1,6 +1,6 @@
-# Voxel Studio v1 · Phase 5
+# Voxel Studio v1 · Phase 5.1
 
-Phase 5 adds CPU picture quality controls, six-frame previews and per-export review to the voiced fight pilot. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
+Phase 5.1 adds a 32-unit block rig, eleven wardrobe presets and a studio for character lineups and motion previews. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
 
 ## Start here
 
@@ -17,6 +17,45 @@ python v1.py verify starter --against "working copy/starter" --budget 36
 The first freeze compiles the trusted 5.0 worker. New freezes and verification need a writable installation, C++20 compiler, NumPy, SciPy and Pillow (see legacy/requirements.txt). FFmpeg and ffprobe are used by 5.0 delivery. Doctor reports module and tool discovery. Status, export, rollback, intake, digest and audit use just the standard library. Prefix an operation with `--store PATH` to select a persistent local state directory outside the imported tree and legacy installation.
 
 The 5.0 entry point is still `python legacy/agent.py`. Its normal release and review gates continue to apply. This build works with trusted local projects. Only run software from an installation you control. Keep personal state outside shared repositories, and back it up before recycling a workspace.
+
+## Phase 5.1 · Block characters
+
+The v1 CLI now defaults to the **block** rig. Choose `--style cinematic` to restore the Phase 5 proportions and layered costume. This switch applies to pose, rig-check, preview, fight-pose, fight-check, fight, speech and picture-scout. The Python functions keep their previous default for existing callers. Pass `style="block"` explicitly when calling them. The legacy 5.0 installation, stored projects and third-party GLB files remain unchanged.
+
+### First render
+
+Run inside the extracted folder with the M4 picture dependencies below. No external models, recordings or paid services are needed for the studio.
+
+```sh
+python v1.py lineup --out work/cast --edge 720 --budget 1
+python v1.py lineup --out work/cast --look fern --profile field --budget 1
+python v1.py preview --studio --profile tall --look denim --height 540 --fps 24 --budget 72 --out work/spin
+python v1.py preview --studio --profile field --look fern --angle -36 --motion step --height 540 --fps 24 --frames 48 --budget 48 --out work/walk
+python v1.py rig-check --samples 61
+python v1.py fight-check
+```
+
+Read result.image for a lineup PNG and result.movie for an MP4. Keep the corresponding receipt. Replay with --budget 0 for verified reuse. The lineup uses one frame, two CPU lanes at most and film quality. It supports the same short edges and memory estimate as picture-plan. With no look selected it stages nine actors and scales the field performers by 1.075 for similar group heights. Individual poses and pilot scenes use the measured heights below.
+
+Studio previews show one block character. They default to a three-second rotation with the tall profile. Choose --motion spin, step, idle, turn, reaction, sit or block. The last motion raises a blade. Use standard preview without --studio for a station background, imported animation or custom controls.
+
+### Change the cast
+
+Choose a look from **denim, plum, honey, lagoon, fern, poppy, frost, amber, grove, guard, scout**. The lineup returns available IDs. Single-actor previews use --look. Paired commands accept --guard-look and --scout-look separately. These change appearance and keep the motion tracks and voice assignment. Use the same options for the scout and final movie.
+
+```sh
+python v1.py fight --out work/swap --guard-look poppy --scout-look frost --start 154 --end 166 --budget 12
+python v1.py picture-scout ../Night-Shift-M4/script.json --out work/look --guard-look poppy --scout-look frost --budget 6
+python v1.py speech ../Night-Shift-M4/script.json --out work/voiced --guard-look poppy --scout-look frost --edge 720 --quality film --budget 360
+```
+
+Picture receipts include style and wardrobe overrides. A style or wardrobe change needs new picture frames. The audio master can still be reused within this build. Picture-check reads the body style from the linked receipt. The picture quality flag controls shading and coverage independently of body style.
+
+### Proportions and movement
+
+One unit equals the selected height divided by 32. The tall rig is 1.88 m with four-unit arms. The field rig is 1.70 m with 3.25-unit arms. These widths and the hidden pivots are estimates from a single image. The head is an 8-unit cube. The torso measures 8 × 12 × 4. Each leg is a 4 × 12 × 4 column at rest. Flat clothing, hair and expression tiles sit just above these surfaces. See core/rig.json for measurements and core/block.py for the wardrobe.
+
+Arms hang straight and swing from the shoulders. During combat, elbows and knees bend with recessed inserts. The paired stance uses 78% of the previous fore-aft foot offsets to fit shorter legs. Wrist targets and the blade contact schedule are shared with cinematic mode. Mouth and eye anchors move with the head. The rig preserves blinks, gaze and audio-driven mouth timing. Contact checks cover selected joints, soles, hands, blades and a torso proxy. Custom poses may need adjustment for costume overlap. This is a procedural rigid rig, with no skeletal mesh export step.
 
 ## M5 · Picture and visual review
 
