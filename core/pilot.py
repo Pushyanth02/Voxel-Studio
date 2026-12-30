@@ -116,7 +116,7 @@ def render(
         exe = shutil.which(name)
         need(exe, name + " required")
         tools[name] = file_hash(Path(exe))
-    environment, worker = pin()
+    environment, worker = pin(legacy_worker=not detailed)
     if detailed:
         worker = build(environment)
     config = dict(

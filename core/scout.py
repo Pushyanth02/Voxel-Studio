@@ -33,15 +33,20 @@ def render(args, shots):
     need(not root.is_relative_to(LEGACY) and args.budget >= 0, "check budget and output folder")
     profile = plan(args.aspect, args.edge, args.quality, args.memory_mb)
     detailed = profile["mode"] != "classic"
-    lines, _ = prepare(args.script, load(args.script))
-    sampler = acting(lambda i: stage(i, args.style), compile_tracks(lines)["faces"])
+
+    def sampler(i):
+        return stage(i, args.style)
+
+    if args.script:
+        lines, _ = prepare(args.script, load(args.script))
+        sampler = acting(sampler, compile_tracks(lines)["faces"])
     w, h = profile["width"], profile["height"]
     scene = station(2.65, midnight=True) + architecture() if detailed else station(2.98)
     inputs = (
         scene
         + "".join(packet(i, args.aspect, "main", sampler, detailed, args.looks) for i in shots)
     ).encode()
-    env, worker = pin()
+    env, worker = pin(legacy_worker=not detailed)
     if detailed:
         worker = build(env)
     cfg = dict(

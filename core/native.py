@@ -37,7 +37,7 @@ def dependency(name):
     return dict(version=dist.version, files=len(records), sha256=digest(stable(records)))
 
 
-def pin():
+def pin(legacy_worker=True):
     entries = package()
     sys.path.insert(0, str(LEGACY))
     for key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -46,8 +46,9 @@ def pin():
     from pipeline import jobs
 
     path_checked(LEGACY / "build")
-    worker = path_checked(jobs.build())
-    compiler = shutil.which(jobs.compiler())
+    worker = path_checked(jobs.build()) if legacy_worker else None
+    compiler = shutil.which(jobs.compiler() or "")
+    need(compiler, "C++20 compiler required")
     cpu = platform.processor()
     if Path("/proc/cpuinfo").is_file():
         for line in Path("/proc/cpuinfo").read_text().splitlines():
@@ -55,7 +56,7 @@ def pin():
                 cpu = line.split(":", 1)[-1].strip()
                 break
     env = dict(
-        worker_sha256=file_hash(worker),
+        worker_sha256=file_hash(worker) if worker else None,
         compiler_sha256=file_hash(Path(compiler)),
         cpu=cpu,
         machine=platform.machine(),

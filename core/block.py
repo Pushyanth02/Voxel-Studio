@@ -2,22 +2,7 @@
 
 from .parts import axis_y
 from .rig import SIDES, N, Y, dimensions, unit
-from .store import need
-
-# Skin, hair, eye, top, second fabric, trousers, shoes, sleeve length, fringe.
-LOOKS = {
-    "denim": (0xE8A461, 0x20232D, 0x30201C, 0x79AC24, 0x2558A8, 0x295FAE, 0xEDE0C0, 5, "33222223"),
-    "plum": (0xC5854C, 0xFFDA7A, 0x366156, 0x482247, 0xA55883, 0x201C32, 0xBA3C48, 8, "34432223"),
-    "honey": (0x784536, 0x321C2B, 0x30202A, 0xE89A0A, 0xFFCF40, 0xB64048, 0x382339, 7, "33222344"),
-    "lagoon": (0xA56745, 0x38211D, 0x3E4167, 0x10BDB0, 0x137583, 0x4831A5, 0x677489, 4, "32222223"),
-    "fern": (0xFFD5A0, 0xE79027, 0x476035, 0x8ABB53, 0x33533C, 0x854332, 0x333045, 4, "33212344"),
-    "poppy": (0x8C4F32, 0x251B1B, 0x30201D, 0xD62B45, 0xFFF2DA, 0xD4AF82, 0x271F22, 4, "32222223"),
-    "frost": (0xC27B55, 0x905994, 0x442834, 0x9DCACC, 0x263447, 0x40233E, 0x171A2B, 8, "33222333"),
-    "amber": (0xE8A07E, 0x9F4223, 0x49392B, 0xF6BF43, 0x9E4326, 0x125768, 0x2B2023, 3, "44322112"),
-    "grove": (0xAD6743, 0x2D191D, 0x45251C, 0xBA3422, 0x591E20, 0x178055, 0x603227, 7, "32222234"),
-    "guard": (0xA96442, 0x251A21, 0x432226, 0x116565, 0xE4AB48, 0x292A48, 0x613A2C, 9, "33222223"),
-    "scout": (0xF2AD7A, 0x251C2D, 0x49303A, 0x2759C0, 0xF63917, 0x332642, 0x622F2F, 6, "32223344"),
-}
+from .wardrobe import LOOKS as LOOKS, resolve
 
 
 def tint(color, factor):
@@ -27,8 +12,8 @@ def tint(color, factor):
 def draw(scene, pose, look=None):
     profile = pose["profile"]
     look = look or ("guard" if profile == "tall" else "scout")
-    need(look in LOOKS, "unknown block wardrobe")
-    skin, hair, iris, coat, accent, pant, shoe, sleeve, fringe = LOOKS[look]
+    look, palette = resolve(look)
+    skin, hair, iris, coat, accent, pant, shoe, sleeve, fringe = palette
     p = dimensions(profile, "block")
     u = p["unit"]
     j, f, expr = pose["joints"], pose["frames"], pose["face"]

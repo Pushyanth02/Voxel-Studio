@@ -115,7 +115,7 @@ def render(args):
     root = path_checked(args.out)
     need(not root.is_relative_to(LEGACY) and args.budget >= 0, "invalid output or budget")
     spec = plan("landscape", args.edge, "film", args.memory_mb)
-    env, _ = pin()
+    env, _ = pin(legacy_worker=False)
     worker = build(env)
     data = (HEADER + packet(look=args.look, profile=args.profile)).encode()
     w, h = spec["width"], spec["height"]

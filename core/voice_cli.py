@@ -41,7 +41,7 @@ def options(sub):
             p.add_argument("--audio-only", action="store_true")
 
 
-def perform(args):
+def perform(args, prepared_picture=None):
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     script = path_checked(args.script)
     cfg = speech.load(script)
@@ -70,7 +70,7 @@ def perform(args):
         report["transcript_check"] = speech.recognize(lines, args.asr_model)
     if args.cmd != "speech":
         return report
-    return deliver(args, cfg, lines, tracks, report)
+    return deliver(args, cfg, lines, tracks, report, prepared_picture)
 
 
 def multiplex(movie, audio, folder):
@@ -143,15 +143,15 @@ def multiplex(movie, audio, folder):
     return dict(streams=streams, encoded=measure(target))
 
 
-def deliver(args, cfg, lines, tracks, report):
+def deliver(args, cfg, lines, tracks, report, prepared_picture=None):
     from . import pilot, voice_mix
     from .acting import subtitles
 
     out = path_checked(args.out)
     need(not out.is_relative_to(LEGACY) and args.budget >= 0, "invalid output or budget")
     mkdir(out)
-    picture = None
-    if not args.audio_only:
+    picture = prepared_picture
+    if not args.audio_only and picture is None:
         picture = pilot.render(
             out / "picture",
             args.aspect,

@@ -17,7 +17,9 @@ def run(argv):
     parser = Parser()
     parser.add_argument("--store", type=Path, default=ROOT / ".v1-state")
     sub = parser.add_subparsers(required=True, dest="cmd")
-    from core import pilot, review, rig_cli, voice_cli
+    from core import pilot, review, rig_cli, voice_cli, workspace
+
+    workspace.options(sub)
 
     rig_cli.options(sub)
     pilot.options(sub)
@@ -65,6 +67,8 @@ def run(argv):
         sub.choices[cmd].add_argument("--guard-look")
         sub.choices[cmd].add_argument("--scout-look")
     a = parser.parse_args(argv)
+    if a.cmd in ("workspace", "pack-check"):
+        return workspace.perform(a)
     if hasattr(a, "guard_look"):
         a.looks = {}
         if a.guard_look is not None or a.scout_look is not None:
@@ -104,7 +108,13 @@ def run(argv):
         from core.native import package
 
         return dict(
-            phase="M5.1",
+            phase="M6",
+            workspace=dict(
+                schema="voxel.workspace/1",
+                pack="voxel.wardrobe/1",
+                maximum_checkpoint_frames=30,
+                default_frame_budget=30,
+            ),
             body_styles=["block", "cinematic"],
             default_style="block",
             optional_speech={name: bool(util.find_spec(name)) for name in ("pocketsphinx", "vosk")},

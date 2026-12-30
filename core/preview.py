@@ -150,7 +150,7 @@ def preview(
         exe = shutil.which(tool)
         need(exe, tool + " missing")
         tools[tool] = file_hash(Path(exe))
-    environment, worker = pin()
+    environment, worker = pin(legacy_worker=not studio)
     width = height * 16 // 9
     command = [worker, str(width), "render", str(height)]
     if studio:

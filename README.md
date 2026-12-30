@@ -1,8 +1,62 @@
-# Voxel Studio v1 · Phase 5.1
+# Voxel Studio v1 · Phase 6
 
-Phase 5.1 adds a 32-unit block rig, eleven wardrobe presets and a studio for character lineups and motion previews. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
+The workspace CLI puts the Phase 5.1 block rig, wardrobe, spoken performance and shot renderer under one local project revision. It currently stages the 12-second Night Shift pilot with guard and scout roles at 30 fps. The 5.0 installation and earlier commands remain available below.
 
-## Start here
+## Phase 6 · Move a project between agents
+
+Extract the engine into a fresh writable directory. Run the examples from beside v1.py with Python 3.10+. Choose a persistent, private directory outside the engine for `--store`. Use a distinct store for each independent copy of a project. No service credentials are needed.
+
+To reproduce the supplied example, place Night-Shift-Phase-6.zip beside the engine directory. Keep the project archive zipped. These checks run without installed Python packages.
+
+```sh
+REV=ad1724c5b5e22da5df8b7256883c799e606631a12045902f329f13ab80abc318
+python -S v1.py --store ../jobs workspace restore NightShift ../Night-Shift-Phase-6.zip --expect "$REV"
+python -S v1.py --store ../jobs workspace plan NightShift
+```
+
+For frames, install NumPy, SciPy and Pillow, g++ with C++20, ffprobe and FFmpeg with libx264, loudnorm, AAC and mov_text. The first render builds local workers. Limit numerical library threads on small hosts. The following renders a six-frame film contact sheet and a 480×270 draft with dialogue, effects and selectable captions.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+python v1.py --store ../jobs workspace scout NightShift --expect "$REV" --edge 720 --quality film --budget 6
+python v1.py --store ../jobs workspace render NightShift --expect "$REV" --budget 360
+python -S v1.py --store ../jobs workspace result NightShift --expect "$REV"
+```
+
+### Agent loop and recovery
+
+* Read JSON stdout and check the exit code and `ok`. Start with `workspace status NightShift`. Use its `result.revision` for edits and renders. After a change, read the new revision. On a stale write, inspect status before acting again.
+* Plan first. `pending_frames` and `next_budget` reflect locally verified segments. The renderer checks runtime compatibility again. Use the same `--edge` (270, 360, 540, 720, 1080), `--aspect` (landscape, square, portrait) and `--quality` (fast, film) for plan, render and result. The defaults are 270, landscape and fast. Optional `--memory-mb` on scout and render is a planning limit, not an OS cap.
+* Render budgets count **new frames**. The default is 30. Fourteen checkpoints of up to 30 frames respect shot boundaries. On `result.stage=paused`, repeat with enough budget for the next complete segment. After an interruption the last journal may still show running. Repeat the render with the same revision, store and view. Completed segments are verified before reuse. An unfinished segment may need rendering again.
+* On `published`, use `result.movie` and `result.receipt`. A published view can be fetched with hash verification via `workspace result` or `workspace render --budget 0` using just the standard library. A zero frame budget on an unpublished view can still require assembly and audio work if all frames are present.
+* Keep the store private and on a local filesystem. Project locks and revision checks protect coordinating agents within that store. They do not provide access control for hostile users. Retain the store for history and cache reuse.
+
+### Create, change and transfer
+
+Use `workspace init Demo` for the built-in action with effects. Add `--script ../Night-Shift-M4/script.json` for prepared speech. In the following examples set REV to the current Demo revision before each command. Each change that updates the content produces a new revision.
+
+```sh
+python -S v1.py --store ../jobs workspace init Demo
+python -S v1.py --store ../jobs workspace status Demo
+python -S v1.py --store ../jobs workspace swap Demo guard plum --expect "$REV"
+python -S v1.py pack-check ../Aurora-1.0.0.json
+PACK_SHA=ad326e30840556557e03f8deb83867fa857946535b6e6a45cc7bba72a79f8b42
+python -S v1.py --store ../jobs workspace swap Demo scout runner --pack ../Aurora-1.0.0.json --pack-sha "$PACK_SHA" --expect "$REV" --dry-run
+```
+
+Check `visible_ranges` (end exclusive) and remove `--dry-run` to apply. Packs use the data-only `voxel.wardrobe/1` schema. Each look selects a built-in block32 base and overrides palette colors. A pack cannot add geometry or code. Check the file hash against a trusted source. The project pins a private copy. The scout appears in frames 120–311, so a scout-only recolor can preserve 168 frames.
+
+```sh
+python -S v1.py --store ../jobs workspace checkout Demo --out ../edit --expect "$REV"
+python -S v1.py --store ../jobs workspace script Demo --script ../edit/script.json --expect "$REV"
+python -S v1.py --store ../jobs workspace rollback Demo --expect "$REV"
+python -S v1.py --store ../jobs workspace handoff Demo --out ../Demo.zip --expect "$REV"
+python -S v1.py --store ../receiver workspace restore Demo ../Demo.zip --expect "$REV"
+```
+
+Use checkout on a voiced project to edit a fresh copy. For changed recordings regenerate timings using the speech workflow below before importing the script. Rollback records a new revision of the previous content or of a local `--target` revision. Review the handoff before sharing. It contains workspace.json, current linked packs and any script, timings and recordings. It omits caches, movies, approvals and prior revisions. Obtain the expected revision independently from the sender. A digest checks integrity but does not authenticate the sender. Restore accepts a new project, the same revision or a direct child of the current revision in the same lineage. For divergent histories choose a fresh store.
+
+## Earlier workflows
 
 Unzip into a new directory. From the directory containing v1.py, run these commands on Python 3.10 or newer.
 

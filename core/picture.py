@@ -13,6 +13,11 @@ EDGES = (270, 360, 540, 720, 1080)
 MODES = ("classic", "fast", "film", "auto")
 
 
+def estimate(pixels, level):
+    # Reserve room for worker compilation, shadows, post-processing and x264.
+    return max(512, 320 + math.ceil((pixels * (100 + 8 * level * level) + 8 * 1536**2) / 2**20))
+
+
 def plan(aspect, edge, mode, cap=None):
     from legacy.pipeline.resources import cpus, memory
     from .direction import ASPECTS
@@ -24,20 +29,15 @@ def plan(aspect, edge, mode, cap=None):
     x, y = ASPECTS[aspect]
     pixels = (x * edge // min(x, y)) * (y * edge // min(x, y))
 
-    def estimate(level):
-        # Python, subprocesses, transient packet and audio buffers, depth+IDs,
-        # two shadow maps, post processing and x264 lookahead. Compiler reserve.
-        return max(512, 320 + math.ceil((pixels * (100 + 8 * level * level) + 8 * 1536**2) / 2**20))
-
     if mode == "auto":
-        mode = "film" if edge >= 540 and estimate(2) <= limit else "fast"
+        mode = "film" if edge >= 540 and estimate(pixels, 2) <= limit else "fast"
     level = 2 if mode == "film" else 1
-    need(estimate(level) <= limit, "picture memory estimate exceeds allowance")
+    need(estimate(pixels, level) <= limit, "picture memory estimate exceeds allowance")
     return dict(
         mode=mode,
         coverage=level**2,
         lanes=min(cpus(), 2) if mode != "classic" else 1,
-        estimated_mib=estimate(level),
+        estimated_mib=estimate(pixels, level),
         allowance_mib=limit,
         width=x * edge // min(x, y),
         height=y * edge // min(x, y),
