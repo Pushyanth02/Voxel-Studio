@@ -29,13 +29,15 @@ def options(sub):
     movie.add_argument("--out", type=Path, required=True)
     movie.add_argument("--angle", choices=["main", "oblique"], default="main")
     movie.add_argument("--aspect", choices=["landscape", "square", "portrait"], default="landscape")
-    movie.add_argument("--edge", type=int, choices=[270, 360, 540, 720], default=270)
+    movie.add_argument("--edge", type=int, choices=[270, 360, 540, 720, 1080], default=270)
+    movie.add_argument("--quality", choices=["film", "fast", "classic", "auto"], default="auto")
+    movie.add_argument("--memory-mb", type=int)
     movie.add_argument("--start", type=int, default=0)
     movie.add_argument("--end", type=int, default=360)
     movie.add_argument("--budget", type=int, default=360)
 
 
-def verify(sampler=None):
+def verify(sampler=None, detailed=False):
     from functools import lru_cache
 
     from .direction import audit_views
@@ -43,7 +45,7 @@ def verify(sampler=None):
 
     sampler = sampler or lru_cache(maxsize=360)(stage)
     report = audit(sampler)
-    report["views"] = audit_views(sampler)
+    report["views"] = audit_views(sampler, detailed)
     need(all(v["min_margin"] >= 0.02 for v in report["views"].values()), "unframed pilot anchor")
     return report
 
@@ -57,24 +59,37 @@ def perform(args):
         return verify()
     if args.cmd == "fight-pose":
         return dict(frame=args.frame, tick=args.frame * SAMPLES, cast=serial(stage(args.frame)))
-    return render(args.out, args.aspect, args.angle, args.edge, args.start, args.end, args.budget)
+    return render(
+        args.out,
+        args.aspect,
+        args.angle,
+        args.edge,
+        args.start,
+        args.end,
+        args.budget,
+        quality=args.quality,
+        cap=args.memory_mb,
+    )
 
 
-def render(out, aspect, angle, edge, start, end, budget, faces=None):
+def render(out, aspect, angle, edge, start, end, budget, faces=None, quality="classic", cap=None):
     from .direction import ANGLES, ASPECTS, packet
     from .fight import COUNT, EVENT, FPS, PLAN, SAMPLES
     from .foley import wav
     from .native import pin
+    from .picture import build, plan
     from .parts import station
     from .rig import CONFIG
 
     need(0 <= start < end <= COUNT and budget >= 0, "invalid pilot frame range or budget")
     need(
-        angle in ANGLES and aspect in ASPECTS and edge in (270, 360, 540, 720),
+        angle in ANGLES and aspect in ASPECTS and edge in (270, 360, 540, 720, 1080),
         "invalid camera or size",
     )
     out = path_checked(out)
     need(not out.is_relative_to(LEGACY), "render outside legacy")
+    profile = plan(aspect, edge, quality, cap)
+    detailed = profile["mode"] != "classic"
     cols, rows = ASPECTS[aspect]
     width, height = edge * cols // min(cols, rows), edge * rows // min(cols, rows)
     tools = {}
@@ -83,7 +98,11 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None):
         need(exe, name + " required")
         tools[name] = file_hash(Path(exe))
     environment, worker = pin()
+    if detailed:
+        worker = build(environment)
     config = dict(
+        quality=profile["mode"],
+        worker_sha256=file_hash(worker),
         schema="voxel.fight/1",
         aspect=aspect,
         angle=angle,
@@ -95,7 +114,24 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None):
         rig=CONFIG,
         tools=tools,
         environment=environment,
-        sources={p.name: file_hash(p) for p in Path(__file__).parent.glob("*.py")},
+        sources={
+            name: file_hash(Path(__file__).with_name(name + ".py"))
+            for name in [
+                "pilot",
+                "picture",
+                "direction",
+                "detail",
+                "fight",
+                "foley",
+                "parts",
+                "rig",
+                "motion",
+                "acting",
+                "speech",
+                "store",
+                "native",
+            ]
+        },
     )
     if faces is not None:
         config["acting"] = digest(stable(faces[start:end]))
@@ -104,6 +140,7 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None):
     root = path_checked(out / key)
     result = dict(
         movie=str(root / "pilot.mp4"),
+        picture=profile,
         effects=str(root / "effects.wav"),
         receipt=str(root / "receipt.json"),
         frames=end - start,
@@ -126,7 +163,7 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None):
         from .fight import stage
 
         sampler = lru_cache(maxsize=COUNT)(stage)
-        report = verify(sampler)
+        report = verify(sampler, detailed)
         if faces is not None:
             from .acting import acting
 
@@ -138,12 +175,26 @@ def render(out, aspect, angle, edge, start, end, budget, faces=None):
             movie = folder / "pilot.mp4"
             publish(audio, wav(start, end))
             with tempfile.TemporaryFile(dir=tmp) as packets:
-                packets.write(station(2.98).encode())
+                if detailed:
+                    from .detail import architecture
+
+                    packets.write((station(2.65, midnight=True) + architecture()).encode())
+                else:
+                    packets.write(station(2.98).encode())
                 for i in range(start, end):
-                    packets.write(packet(i, aspect, angle, sampler).encode())
+                    packets.write(packet(i, aspect, angle, sampler, detailed).encode())
                 packets.seek(0)
+                command = [worker, str(width), "render", str(height)]
+                if detailed:
+                    command = [
+                        worker,
+                        str(width),
+                        str(height),
+                        "2" if profile["coverage"] == 4 else "1",
+                        str(profile["lanes"]),
+                    ]
                 with sp.Popen(
-                    [worker, str(width), "render", str(height)],
+                    command,
                     stdin=packets,
                     stdout=sp.PIPE,
                     env=dict(os.environ, VOXEL_CPU_THREADS="1"),

@@ -1,6 +1,6 @@
-# Voxel Studio v1 · Phase 4
+# Voxel Studio v1 · Phase 5
 
-Phase 4 adds synchronized speech, facial acting, English captions and reusable mixes to the paired fight pilot. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
+Phase 5 adds CPU picture quality controls, six-frame previews and per-export review to the voiced fight pilot. The 5.0 installation remains intact. Use the same commands in Codex, Gemini or another workspace with local file and process access. Every operation runs locally. No account, network access, GPU, Blender or service credentials are needed.
 
 ## Start here
 
@@ -17,6 +17,56 @@ python v1.py verify starter --against "working copy/starter" --budget 36
 The first freeze compiles the trusted 5.0 worker. New freezes and verification need a writable installation, C++20 compiler, NumPy, SciPy and Pillow (see legacy/requirements.txt). FFmpeg and ffprobe are used by 5.0 delivery. Doctor reports module and tool discovery. Status, export, rollback, intake, digest and audit use just the standard library. Prefix an operation with `--store PATH` to select a persistent local state directory outside the imported tree and legacy installation.
 
 The 5.0 entry point is still `python legacy/agent.py`. Its normal release and review gates continue to apply. This build works with trusted local projects. Only run software from an installation you control. Keep personal state outside shared repositories, and back it up before recycling a workspace.
+
+## M5 · Picture and visual review
+
+Night Shift has a second CPU renderer with filtered shadows, material shading, reflections on the wet platform, rain ripples, focus falloff, lantern glow, layered costumes and a deeper station set. The wide camera holds the clock above the blade contact. Film mode samples four coverage positions per pixel and shares lighting on the same face. The original 5.0 source is unchanged. These controls apply to the staged Night Shift sequence.
+
+### Render six frames first
+
+Extract Night-Shift-M4-Project.zip beside this installation. The same English takes and timings drive this phase. Use the dependencies in M4 below. The first render builds local workers. Keep each project's output in its own folder.
+
+```sh
+python v1.py picture-plan --aspect landscape --edge 720 --memory-mb 768
+python v1.py picture-scout ../Night-Shift-M4/script.json --out work/stills --edge 720 --quality film --memory-mb 768 --budget 6
+python v1.py speech ../Night-Shift-M4/script.json --out work/night --edge 720 --quality film --memory-mb 768 --budget 360
+```
+
+Read result.sheet for the scout and result.files["performance.mp4"] for the complete movie. The scout covers frames 36, 105, 160, 212, 281 and 335 in a single worker run. It skips mixing and encoding. It cannot test motion or audio. It has its own cache. Both commands verify cached outputs with --budget 0. A new full view still costs 360 frames. Keep the complete speech output directory including picture, audio and all receipts.
+
+| Mode | Use |
+|---|---|
+| classic | Earlier art and single-lane legacy worker |
+| fast | New art with one coverage sample for drafts |
+| film | New art with 2×2 coverage for close inspection |
+| auto | Choose film from 540 pixels when memory allows, otherwise fast |
+
+The default quality for fight, speech and picture-plan is auto. Scout and check take a specific mode and default to film. Use result.picture.mode from speech for review. Set --aspect to landscape, portrait or square. The edge is the shorter image dimension. The planner admits work against the smaller of estimated host headroom and --memory-mb in MiB. The estimate includes a 512 MiB minimum, allows up to two raster threads and cannot enforce an OS memory ceiling. Explicit modes fail if they exceed the allowance. The planner needs the numerical dependencies and renders zero frames. It reports the full uncached pilot cost. It cannot predict a cache hit.
+
+### Check an export
+
+Replace MOVIE and RECEIPT with the paths from result.files["performance.mp4"] and result.receipt of the same speech run. Use a fresh report filename for each check.
+
+```sh
+python v1.py picture-check MOVIE --receipt RECEIPT --aspect landscape --edge 720 --quality film --out work/check.json
+```
+
+The check verifies the linked local receipts, movie and caption bytes, stream clocks, audio level and 360 decoded frames. It examines luminance at a 270-pixel short edge and projects selected landmarks. Inspect result.automatic_pass even when the process exits normally. A failed check requires investigation. Thresholds are a 2% minimum anchor margin, under 10% bright clipping, frame standard deviation ≥6, eye span ≥10 pixels, 5th percentile mouth-region contrast ≥25 and 95th percentile transient area ≤5%. A transient is a one-frame luminance reversal exceeding 18 levels on both sides within one shot. Sparks and rain also trigger this measure.
+
+A human reviewer must play each export at delivery resolution with captions enabled. Inspect silhouette separation, facial and costume detail, shimmer along edges and reflections, and readability. Inspect frames 155–165 and the tightest frame in stats. A still sheet alone cannot establish stability. Keep human_review pending until an actual decision is supplied. To record one, repeat the check with --decision FILE and a new --out. The JSON object must have schema "voxel.picture.decision/1", identity copied exactly from the matching report, a nonempty reviewer, decision "approved" or "changes_requested" and four boolean fields named silhouettes, detail, stability and readability. Approval requires all four true. The local record is self-reported and has no signature. Only a matching approval and all technical checks set ready_for_release_review. This never publishes anything.
+
+### Optional skin comparison
+
+With Blender 4.3 and the exact licensed Knight.glb identified in controls/knight.json, run intake and substitute its lock_sha256 for LOCK. Use fresh destinations.
+
+```sh
+python v1.py intake Knight.glb --policy controls/knight.json --out work/knight
+python v1.py skin-study work/knight --expect LOCK --out work/study --size 540 --samples 32 --budget 9
+```
+
+The study measures vertex displacement at 18%, 46% and 73% of the chop action. The first six stills hold camera, mesh and lighting fixed in Cycles CPU and compare original skin weights against one dominant joint per vertex. The remaining three show upper-body motion transferred to the rigid voxel guard using the legacy renderer. The guard uses a different mesh, camera and lower-body stance. Compare its poses separately. This experiment covers one control asset. Full skinned character playback in the paired fight remains outside this build.
+
+Run `python -m unittest discover -s tests -v` here and separately from legacy for its regression suite.
 
 ## M4 · Speech and facial performance
 
@@ -35,7 +85,7 @@ python v1.py speech ../Night-Shift-M4/script.json --out work/night --edge 270 --
 python v1.py speech ../Night-Shift-M4/script.json --out work/night --edge 720 --budget 360
 ```
 
-Use Python 3.10+ with NumPy and SciPy for checks. Audio needs FFmpeg with loudnorm. Picture also uses Pillow, a writable installation, C++20 compiler, ffprobe and FFmpeg with libx264, AAC and mov_text. See legacy/requirements.txt. Use --aspect portrait or square and --edge 270, 360, 540 or 720. Start with a small image. Reuse the same --out directory within one project, even when changing aspect. A verified picture hit allows --budget 0. A fresh view needs 360 frames. The audio master is shared across views. Changing gain_db or replacing narration can reuse the picture, provided the visible facial controls are unchanged. Inputs and cached outputs are hashed. Failed builds publish no partial delivery. Use a fresh --out if corruption is detected.
+Use Python 3.10+ with NumPy and SciPy for checks. Audio needs FFmpeg with loudnorm. Picture also uses Pillow, a writable installation, C++20 compiler, ffprobe and FFmpeg with libx264, AAC and mov_text. See legacy/requirements.txt. Use --aspect portrait or square and --edge 270, 360, 540, 720 or 1080. Start with a small image. Reuse the same --out directory within one project, even when changing aspect. A verified picture hit allows --budget 0. A fresh view needs 360 frames. The audio master is shared across views. Changing gain_db or replacing narration can reuse the picture, provided the visible facial controls are unchanged. Inputs and cached outputs are hashed. Failed builds publish no partial delivery. Use a fresh --out if corruption is detected.
 
 ### Create a performance
 
@@ -74,13 +124,13 @@ python v1.py fight --out work/night-shift --angle oblique --start 120 --end 240
 ```
 
 - **fight-check** computes both performers' poses and checks geometry, timing and all six camera variations without invoking the renderer. **fight-pose** returns the 48 kHz tick, joints, planted feet, face, weapon owner and grip for an absolute frame numbered 0 to 359. Both commands require NumPy and SciPy.
-- **fight** defaults to the full 360-frame, 30 fps landscape pilot at a 270 pixel short edge. Choose 270, 360, 540 or 720 with --edge, landscape, square or portrait with --aspect, and main or oblique with --angle. The two angles use the same performance. The preview action is fixed to Night Shift. This command does not migrate existing projects to a combat schema.
+- **fight** defaults to the full 360-frame, 30 fps landscape pilot at a 270 pixel short edge. Choose 270, 360, 540, 720 or 1080 with --edge, landscape, square or portrait with --aspect, and main or oblique with --angle. The two angles use the same performance. The preview action is fixed to Night Shift. This command does not migrate existing projects to a combat schema.
 - --start is inclusive and --end is exclusive. Ranges retain the original clock, so a 120–240 excerpt contains the impact at local frame 40. The generated effects WAV is an exact slice of the full stereo PCM mix. The --budget argument caps new frames. A new request requires enough budget for the whole range. Identical verified requests reuse the result. Partially overlapping ranges do not reuse frames. A zero frame budget still permits worker preparation and integrity checks.
 - Read result.movie, result.effects and result.receipt. The receipt records camera and range, source and environment digests, checked media hashes, frame counts, timing and checks. The renderer writes to a temporary directory before publishing the complete directory. Keep the files together. If a cached file fails verification use a fresh output directory. Do not delete a previous release to retry a preview.
 
 ### How to read the action test
 
-The event schedule and the two local motion tracks are in core/fight.json. All frame indices start at zero. The guard approaches and turns during 0–119. The scout steps into the exchange at 120–239. The camera cuts to the scout at 240 and the guard's reaction at 312. The final exchange of looks is silent except for the environmental effects. Speech, narration and aligned visemes are scheduled for M4.
+The event schedule and the two local motion tracks are in core/fight.json. All frame indices start at zero. The guard approaches and turns during 0–119. The scout steps into the exchange at 120–239. The camera cuts to the scout at 240 and the guard's reaction at 312. The final exchange of looks is silent except for the environmental effects. Use speech for the voiced edit and aligned mouth motion.
 
 | Event | Frame | Seconds |
 |---|---:|---:|

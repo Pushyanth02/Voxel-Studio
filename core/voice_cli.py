@@ -31,7 +31,9 @@ def options(sub):
         if name == "speech-check":
             p.add_argument("--asr-model", type=Path)
         if name == "speech":
-            p.add_argument("--edge", type=int, choices=(270, 360, 540, 720), default=270)
+            p.add_argument("--edge", type=int, choices=(270, 360, 540, 720, 1080), default=270)
+            p.add_argument("--quality", choices=("classic", "auto", "film", "fast"), default="auto")
+            p.add_argument("--memory-mb", type=int)
             p.add_argument(
                 "--aspect", choices=("landscape", "square", "portrait"), default="landscape"
             )
@@ -159,13 +161,18 @@ def deliver(args, cfg, lines, tracks, report):
             360,
             args.budget,
             faces=tracks["faces"],
+            quality=args.quality,
+            cap=args.memory_mb,
         )
     config = dict(
         schema="voxel.performance/1",
         script=cfg,
         timings={row["id"]: d for row, _, d in lines},
         picture=None,
-        sources={p.name: file_hash(p) for p in Path(__file__).parent.glob("*.py")},
+        sources={
+            name: file_hash(Path(__file__).with_name(name + ".py"))
+            for name in ["speech", "voice_cli", "voice_mix", "acting", "foley", "fight", "store"]
+        },
         plan=file_hash(Path(__file__).with_name("fight.json")),
         tracks=digest(stable(tracks)),
         ffmpeg=file_hash(Path(shutil.which("ffmpeg"))),
@@ -218,6 +225,7 @@ def deliver(args, cfg, lines, tracks, report):
         paths = {n: str(audio / n) for n in names}
         result = dict(
             files=paths,
+            picture=picture["picture"] if picture else None,
             audio_cached=hit,
             rendered_frames=picture["rendered_frames"] if picture else 0,
             audio_receipt=str(audio / "receipt.json"),

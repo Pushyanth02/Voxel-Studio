@@ -12,7 +12,7 @@ ASPECTS = {"landscape": (16, 9), "square": (1, 1), "portrait": (9, 16)}
 ANGLES = ("main", "oblique")
 
 
-def camera(f, aspect, angle, poses):
+def camera(f, aspect, angle, poses, detailed=False):
     need(aspect in ASPECTS and angle in ANGLES, "unknown camera or aspect")
     vertical = aspect == "portrait"
     alt = angle == "oblique"
@@ -42,6 +42,9 @@ def camera(f, aspect, angle, poses):
         h = {"landscape": 2.96, "portrait": 7.18, "square": 4.05}[aspect]
         h -= drive * {"landscape": 0.395, "portrait": 0.42, "square": 0.21}[aspect]
         h += 0.033 * hit
+        if detailed and aspect == "landscape":
+            h = 3.24 - 0.18 * drive
+            target[1] += 0.165
         if vertical:
             rise = 0.31 - 0.44 * drive
         else:
@@ -62,7 +65,7 @@ def camera(f, aspect, angle, poses):
     return eye, target, h, bank
 
 
-def sparks(scene, f):
+def sparks(scene, f, detailed=False):
     elapsed = f - EVENT["bind"]
     if not 0 <= elapsed < 13:
         return ""
@@ -87,20 +90,28 @@ def sparks(scene, f):
         )
     return "5 %.5f %.5f %.5f 0 0 0 1 16754229 1.65 %.6f\n" % (
         *POINT,
-        3.30 * math.exp(-elapsed * 0.52),
+        (2.15 if detailed else 3.30) * math.exp(-elapsed * 0.52),
     )
 
 
-def packet(f, aspect="landscape", angle="main", sampler=stage):
+def packet(f, aspect="landscape", angle="main", sampler=stage, detailed=False):
     poses = sampler(f)
     scene = Boxes()
     for name, p in poses.items():
         if f >= CUT["answer"] and name != ("scout" if f < CUT["listener"] else "guard"):
             continue
         actor(scene, p)
-    impact = sparks(scene, f)
-    eye, target, h, bank = camera(f, aspect, angle, poses)
+        if detailed:
+            from .detail import trim
+
+            trim(scene, p)
+    impact = sparks(scene, f, detailed)
+    eye, target, h, bank = camera(f, aspect, angle, poses, detailed)
     lighting = "-6 -.73 .49 .63 1.06 .797 .585 .46 .54 .76 .74 1.36 1.59 23 55 83 15 40 65 .067 0\n"
+    if detailed:
+        lighting = (
+            "-6 -.68 .59 .66 .81 .659 .545 .46 .56 .76 .83 1.42 1.79 32 61 91 17 34 64 .108 0\n"
+        )
     head = " ".join(
         map(
             str,
@@ -132,9 +143,9 @@ def packet(f, aspect="landscape", angle="main", sampler=stage):
     )
 
 
-def margin(f, aspect, angle, poses):
+def margin(f, aspect, angle, poses, detailed=False):
     """Return the smallest normalized frame margin of the important anchors."""
-    eye, target, h, bank = camera(f, aspect, angle, poses)
+    eye, target, h, bank = camera(f, aspect, angle, poses, detailed)
     eye = np.array(eye)
     forward = np.array(target) - eye
     focal = np.linalg.norm(forward) / h
@@ -173,13 +184,13 @@ def margin(f, aspect, angle, poses):
     return 0.5 - float(np.max(abs(uv)))
 
 
-def audit_views(sampler=stage):
+def audit_views(sampler=stage, detailed=False):
     cases = [(aspect, angle) for aspect in ASPECTS for angle in ANGLES]
     report = {a + "." + b: {"min_margin": 1.0, "frame": 0} for a, b in cases}
     for f in range(COUNT):
         poses = sampler(f)
         for a, b in cases:
-            score = margin(f, a, b, poses)
+            score = margin(f, a, b, poses, detailed)
             view = report[a + "." + b]
             if score < view["min_margin"]:
                 view.update(min_margin=score, frame=f)

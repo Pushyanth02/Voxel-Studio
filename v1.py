@@ -17,10 +17,11 @@ def run(argv):
     parser = Parser()
     parser.add_argument("--store", type=Path, default=ROOT / ".v1-state")
     sub = parser.add_subparsers(required=True, dest="cmd")
-    from core import pilot, rig_cli, voice_cli
+    from core import pilot, review, rig_cli, voice_cli
 
     rig_cli.options(sub)
     pilot.options(sub)
+    review.options(sub)
     voice_cli.options(sub)
     sub.add_parser("doctor")
     sub.add_parser("digest").add_argument("file", type=Path)
@@ -50,6 +51,8 @@ def run(argv):
         if name == "status":
             p.add_argument("--deep", action="store_true")
     a = parser.parse_args(argv)
+    if a.cmd in ("picture-plan", "picture-check", "picture-scout", "skin-study"):
+        return review.perform(a)
     if a.cmd.startswith("speech"):
         return voice_cli.perform(a)
     if a.cmd in ("fight", "fight-check", "fight-pose"):
@@ -77,7 +80,7 @@ def run(argv):
         from core.native import package
 
         return dict(
-            phase="M4",
+            phase="M5",
             optional_speech={name: bool(util.find_spec(name)) for name in ("pocketsphinx", "vosk")},
             rig_profiles=["tall", "field"],
             intake=["VOX", "GLB"],
@@ -86,7 +89,8 @@ def run(argv):
             python=sys.version.split()[0],
             modules={name: bool(util.find_spec(name)) for name in ("numpy", "scipy", "PIL")},
             tools={
-                name: bool(shutil.which(name)) for name in ("g++", "clang++", "ffmpeg", "ffprobe")
+                name: bool(shutil.which(name))
+                for name in ("g++", "clang++", "ffmpeg", "ffprobe", "blender")
             },
         )
     if a.cmd == "freeze":

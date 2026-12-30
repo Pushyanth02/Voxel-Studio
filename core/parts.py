@@ -300,7 +300,7 @@ def actor(scene, pose):
         blade(0.019, (tip + base) / 2, 0.018, 0.023, tip - base, 0.004, 0x6886AA)
 
 
-def station(clock_height=2.117):
+def station(clock_height=2.117, midnight=False):
     stage = Boxes()
     add = stage.local(np.zeros(3), I)
     for x in range(-10, 11):
@@ -364,7 +364,16 @@ def station(clock_height=2.117):
     for k in range(36):
         ang = k * math.pi / 18
         for r, c, d in ((0.468, 0x263649, 0.115), (0.409, GOLD, 0.061), (0.36, 0xC18F47, 0.07)):
-            add(r * math.cos(ang), clock_height + r * math.sin(ang), -2.026, d, d, 0.14, c, 0.18)
+            add(
+                r * math.cos(ang),
+                clock_height + r * math.sin(ang),
+                -2.026 + ((0.468 - r) * 0.16 if midnight else 0),
+                d,
+                d,
+                0.14,
+                c,
+                0.18,
+            )
     add(0, clock_height, -2.02, 0.64, 0.64, 0.11, 0xDB8938, 0.21)
     for k in range(12):
         ang = k * math.pi / 6
@@ -377,7 +386,11 @@ def station(clock_height=2.117):
             0.031,
             INK,
         )
-    for v, l in (([0.53, 0.92, 0], 0.27), ([-0.85, 0.51, 0], 0.19)):
+    hands = (([0.53, 0.92, 0], 0.27), ([-0.85, 0.51, 0], 0.19))
+    if midnight:
+        hands = (([0, 1, 0], 0.278), ([0, 1, 0], 0.193))
+        add(0, clock_height + 0.09, -1.898, 0.056, 0.18, 0.036, INK)
+    for v, l in hands:
         stage.box(
             [0, clock_height, -1.903] + unit(np.array(v)) * l / 2,
             (0.032, l, 0.031),
