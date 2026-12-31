@@ -1,9 +1,8 @@
 """Portable, data-only palette packs for the block rig."""
 
-import json
 import re
 
-from .store import ID, digest, need, path_checked
+from .store import ID, decode, digest, need, path_checked
 
 # Skin, hair, eye, top, second fabric, trousers, shoes, sleeve length, fringe.
 LOOKS = {
@@ -46,11 +45,7 @@ def validate(raw, expected=None):
     if expected is not None:
         need(digest(raw) == expected, "pack digest mismatch")
 
-    def unique(pairs):
-        need(len(dict(pairs)) == len(pairs), "duplicate pack field")
-        return dict(pairs)
-
-    p = json.loads(raw, object_pairs_hook=unique)
+    p = decode(raw)
     need(
         set(p) == {"schema", "id", "version", "author", "license", "rig", "looks"}
         and p["schema"] == "voxel.wardrobe/1"

@@ -1,6 +1,6 @@
 # Voxel Studio v1 · Phase 8
 
-The Phase 8 workspace includes Passage, a seven-shot example with a tracking shot, a staged duel, an exchange in a library and a sunrise. Begin with START.md in the workspace ZIP. The smaller engine ZIP contains source, tests and examples. Both use the same v1 CLI. The doctor identifies this release as M8.5.
+This M8.5 maintenance build separates the agent runtime from the development kit. The workspace ZIP contains Passage, a seven-shot example, plus START.md and example.json. The runtime omits tests and carries an integrity manifest for its 165 legacy files. The development kit retains the full 185-file control and both regression suites. Keep the original installation with old receipts. Each build has a distinct engine fingerprint, so existing cached views can require a fresh render. Use story export and import to move source files between builds.
 
 ## Direct a paired exchange
 
@@ -321,7 +321,7 @@ python v1.py skin-study work/knight --expect LOCK --out work/study --size 540 --
 
 The study measures vertex displacement at 18%, 46% and 73% of the chop action. The first six stills hold camera, mesh and lighting fixed in Cycles CPU and compare original skin weights against one dominant joint per vertex. The remaining three show upper-body motion transferred to the rigid voxel guard using the legacy renderer. The guard uses a different mesh, camera and lower-body stance. Compare its poses separately. This experiment covers one control asset. Full skinned character playback in the paired fight remains outside this build.
 
-Run `python -m unittest discover -s tests -v` here and separately from legacy for its regression suite.
+See the test commands at the end of this guide in the development kit.
 
 ## M4 · Speech and facial performance
 
@@ -459,7 +459,16 @@ Use the lock_sha256 from intake. Each output directory stores an unchanged origi
 
 Supported inputs are a single opaque VOX with RGBA or a self-contained GLB 2.0 with one BIN chunk, dense accessors and embedded PNG textures. Maximum input size is 32 MiB. Validation checks structure, references, animation dimensions, key times and declared coverage. It does not fully validate PNG decoding, bind poses or skin weights. Other formats, external resources, sparse accessors and glTF extensions need a separate adapter. Source axes, scales, pivots, joints, clips and materials stay in the original file. Socket names are candidates inferred from node names. The optional M2 motion reader below uses a subset of the inventoried data.
 
-## Repeat the tests
+## Package a workspace from the development kit
+
+Use a fresh destination. The release tool validates the original control before removing its test files from the runtime inventory. It also generates identical agent instructions from AGENTS.md. Maintain maintenance/runtime-files.txt when adding modules or fixtures. The optional story must use portable flat filenames. Only its referenced assets are copied, including voice recordings. Check their distribution rights.
+
+```sh
+python -S maintenance/release.py ../runtime.zip
+python -S maintenance/release.py ../workspace.zip --example ../Passage/story.json --name Passage
+```
+
+## Repeat the tests in the development kit
 
 ```sh
 python -m unittest discover -s tests -v

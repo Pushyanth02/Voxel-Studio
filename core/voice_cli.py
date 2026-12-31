@@ -145,7 +145,7 @@ def multiplex(movie, audio, folder):
 
 def deliver(args, cfg, lines, tracks, report, prepared_picture=None):
     from . import pilot, voice_mix
-    from .acting import subtitles
+    from .speech import subtitles
 
     out = path_checked(args.out)
     need(not out.is_relative_to(LEGACY) and args.budget >= 0, "invalid output or budget")

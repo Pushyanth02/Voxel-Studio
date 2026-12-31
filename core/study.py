@@ -8,7 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from .store import LEGACY, ROOT, digest, file_hash, mkdir, need, path_checked, publish, stable
+from .store import LEGACY, ROOT, file_hash, mkdir, need, path_checked, publish, stable
 
 
 def run(asset, expected, out, size, samples, budget):

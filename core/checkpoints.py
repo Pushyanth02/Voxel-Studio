@@ -1,13 +1,12 @@
 """Shot-scoped recovery for the 360-frame Night Shift pilot."""
 
-import json
 import os
 import shutil
-import subprocess as sp
 import tempfile
 from functools import lru_cache
 from pathlib import Path
 
+from . import media
 from .speech import read
 from .store import (
     ROOT,
@@ -56,130 +55,6 @@ def context():
         need(exe, tool + " required")
         tools[tool] = file_hash(Path(exe))
     return worker, dict(environment=env, worker_sha256=file_hash(worker), tools=tools)
-
-
-def encode(worker, profile, packets, path, frames):
-    w, h = profile["width"], profile["height"]
-    command = [
-        worker,
-        str(w),
-        str(h),
-        "2" if profile["mode"] == "film" else "1",
-        str(profile["lanes"]),
-    ]
-    with tempfile.TemporaryFile(dir=path.parent) as src:
-        src.write(packets)
-        src.seek(0)
-        with sp.Popen(
-            command, stdin=src, stdout=sp.PIPE, env=dict(os.environ, VOXEL_CPU_THREADS="1")
-        ) as p:
-            try:
-                sp.run(
-                    [
-                        "ffmpeg",
-                        "-v",
-                        "error",
-                        "-f",
-                        "rawvideo",
-                        "-s",
-                        f"{w}x{h}",
-                        "-pix_fmt",
-                        "rgb24",
-                        "-r",
-                        "30",
-                        "-i",
-                        "pipe:0",
-                        "-an",
-                        "-c:v",
-                        "libx264",
-                        "-preset",
-                        "veryfast",
-                        "-threads",
-                        "1",
-                        "-bf",
-                        "0",
-                        "-crf",
-                        "16",
-                        "-pix_fmt",
-                        "yuv420p",
-                        "-f",
-                        "h264",
-                        path,
-                    ],
-                    stdin=p.stdout,
-                    check=True,
-                    timeout=180,
-                )
-                need(p.wait(timeout=10) == 0, "picture worker failed")
-            finally:
-                p.stdout.close()
-                if p.poll() is None:
-                    p.kill()
-    probe(path, w, h, frames, False)
-
-
-def probe(path, w, h, frames, muxed):
-    streams = json.loads(
-        sp.check_output(
-            [
-                "ffprobe",
-                "-v",
-                "error",
-                "-threads",
-                "1",
-                "-count_frames",
-                "-show_entries",
-                "stream=codec_name,width,height,nb_read_frames,r_frame_rate,duration,start_time,sample_rate",
-                "-of",
-                "json",
-                path,
-            ],
-            timeout=90,
-        )
-    )["streams"]
-    v = streams[0]
-    need(
-        v["codec_name"] == "h264"
-        and v["width"] == w
-        and v["height"] == h
-        and int(v["nb_read_frames"]) == frames
-        and (not muxed or v["r_frame_rate"] == "30/1"),
-        "invalid checkpoint video",
-    )
-    if muxed:
-        # Elementary H.264 has no container timestamps. Verify the authored
-        # 30 Hz clock on every packet after muxing, including the joins.
-        times = sp.check_output(
-            [
-                "ffprobe",
-                "-v",
-                "error",
-                "-select_streams",
-                "v:0",
-                "-show_entries",
-                "packet=pts_time",
-                "-of",
-                "csv=p=0",
-                path,
-            ],
-            timeout=30,
-        ).splitlines()
-        need(
-            len(times) == frames
-            and all(abs(float(t) - i / 30) < 0.00001 for i, t in enumerate(times)),
-            "discontinuous frame clock",
-        )
-        need(
-            len(streams) == 2
-            and streams[1]["codec_name"] == "aac"
-            and streams[1]["sample_rate"] == "48000"
-            and all(
-                float(i["start_time"]) == 0 and abs(float(i["duration"]) - 12) < 0.001
-                for i in streams
-            ),
-            "invalid assembled clock",
-        )
-    return streams
 
 
 class Job:
@@ -432,7 +307,7 @@ class Job:
                 )
                 with tempfile.TemporaryDirectory(dir=self.cache, prefix="pending-") as d:
                     tmp = Path(d) / "part.h264"
-                    encode(worker, profile, data.encode(), tmp, end - start)
+                    media.encode(worker, profile, data.encode(), tmp, end - start)
                     h = file_hash(tmp)
                     publish(path, source=tmp, expected=h)
                     publish(proof, stable(dict(key=key, start=start, end=end, sha256=h)))
@@ -483,43 +358,11 @@ class Job:
                 folder = tmp / "stage"
                 mkdir(folder)
                 raw = tmp / "continuous.h264"
-                with raw.open("wb") as stream:
-                    for _, path, sha in segments:
-                        need(file_hash(path) == sha, "checkpoint changed")
-                        with path.open("rb") as part:
-                            shutil.copyfileobj(part, stream)
+                media.concatenate(raw,((path,sha) for _,path,sha in segments))
                 movie = folder / "pilot.mp4"
                 audio = folder / "effects.wav"
                 publish(audio, wav(0, 360))
-                sp.run(
-                    [
-                        "ffmpeg",
-                        "-v",
-                        "error",
-                        "-fflags",
-                        "+genpts",
-                        "-r",
-                        "30",
-                        "-f",
-                        "h264",
-                        "-i",
-                        raw,
-                        "-i",
-                        audio,
-                        "-c:v",
-                        "copy",
-                        "-c:a",
-                        "aac",
-                        "-b:a",
-                        "160k",
-                        "-movflags",
-                        "+faststart",
-                        movie,
-                    ],
-                    check=True,
-                    timeout=90,
-                )
-                streams = probe(movie, w, h, 360, True)
+                streams=media.assemble(raw,audio,movie,profile,360)
                 with movie.open("rb") as stream:
                     os.fsync(stream.fileno())
                 hashes = {p.name: file_hash(p) for p in (movie, audio)}

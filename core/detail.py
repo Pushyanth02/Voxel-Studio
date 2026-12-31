@@ -2,7 +2,7 @@
 
 import math
 import numpy as np
-from .parts import Boxes, I, GOLD, LEATHER, RED
+from .parts import Boxes, I, GOLD
 from .rig import CONFIG
 
 

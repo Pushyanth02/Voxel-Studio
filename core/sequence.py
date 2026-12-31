@@ -1,23 +1,29 @@
 """Content-addressed shot rendering at 30 fps. Plan and result are stdlib only."""
 
 import array
-import io
 import math
-import shutil
-import subprocess as sp
 import sys
 import tempfile
 import wave
+from functools import cached_property
 from pathlib import Path
 
-from . import checkpoints, lighting, performance
+from . import media, checkpoints, lighting, performance
 from .picture import estimate, plan
-from .store import digest, file_hash, mkdir, need, path_checked, publish, stable
-from .story import MAX, decode, takes
-
-
-def key(obj):
-    return digest(stable(obj))
+from .store import (
+    decode,
+    digest,
+    key,
+    file_hash,
+    mkdir,
+    need,
+    path_checked,
+    publish,
+    stable,
+)
+from .story import MAX, takes
+from .speech import stamp as stamp, subtitles
+from .storyboard import meter as meter, scout
 
 
 def mouth(pcm, offset, frames):
@@ -32,11 +38,6 @@ def mouth(pcm, offset, frames):
     return [
         round(0.15 * a[i] + 0.7 * a[i + 1] + 0.15 * a[i + 2], 3) for i in range(frames)
     ]
-
-
-def stamp(samples):
-    secs, ms = divmod((samples + 24) // 48, 1000)
-    return f"{secs // 3600:02}:{secs // 60 % 60:02}:{secs % 60:02},{ms:03}"
 
 
 def compile_shot(doc, s, files):
@@ -91,125 +92,29 @@ def soundtrack(shots, files, folder):
             if s.get("text"):
                 a = cursor + start
                 b = cursor + n if not pcm else min(cursor + n, a + len(pcm) // 2 + 4800)
-                captions.append(
-                    f"{len(captions) + 1}\n{stamp(a)} --> {stamp(b)}\n{s['text']}\n\n"
-                )
+                captions.append(dict(start=a, end=b, text=s["text"]))
             cursor += n
     if captions:
-        (folder / "lines.srt").write_text("".join(captions), encoding="utf8")
+        (folder / "lines.srt").write_bytes(subtitles(captions))
     return bool(captions)
 
 
-def mux(folder, segments, shots, files, profile, frames):
+def mux(folder, segments, shots, files, profile, frames, *, hashes=None):
     raw = folder / "sequence.h264"
-    with raw.open("wb") as out:
-        for part in segments:
-            with part.open("rb") as src:
-                shutil.copyfileobj(src, out)
+    expected = hashes if hashes is not None else [None] * len(segments)
+    media.concatenate(raw, zip(segments, expected, strict=True))
     subs = soundtrack(shots, files, folder)
     movie = folder / "story.mp4"
-    cmd = [
-        "ffmpeg",
-        "-v",
-        "error",
-        "-fflags",
-        "+genpts",
-        "-r",
-        "30",
-        "-f",
-        "h264",
-        "-i",
+    streams = media.assemble(
         raw,
-        "-i",
         folder / "voice.wav",
-    ]
-    if subs:
-        cmd += ["-i", folder / "lines.srt", "-c:s", "mov_text"]
-    sp.run(
-        cmd
-        + [
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            # Sparse caption packets must not force partial interleaving
-            # according to the relative scheduling of the A/V encoders.
-            "-max_interleave_delta",
-            "0",
-            "-movflags",
-            "+faststart",
-            movie,
-        ],
-        check=True,
-        timeout=300,
-    )
-    streams = checkpoints.probe(
-        movie, profile["width"], profile["height"], frames, False
-    )
-    need(
-        [v["codec_name"] for v in streams]
-        == ["h264", "aac"] + (["mov_text"] if subs else []),
-        "unexpected output streams",
-    )
-    need(
-        streams[0]["r_frame_rate"] == "30/1"
-        and all(
-            abs(float(v["duration"]) - frames / 30) < 0.002
-            and float(v["start_time"]) == 0
-            for v in streams[:2]
-        ),
-        "A/V timeline mismatch",
-    )
-    pts = sp.check_output(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-select_streams",
-            "v:0",
-            "-show_entries",
-            "packet=pts_time",
-            "-of",
-            "csv=p=0",
-            movie,
-        ],
-        timeout=45,
-    ).splitlines()
-    need(
-        len(pts) == frames
-        and all(abs(float(t) - i / 30) < 0.00001 for i, t in enumerate(pts)),
-        "non-contiguous frame timestamps",
+        movie,
+        profile,
+        frames,
+        subtitles=folder / "lines.srt" if subs else None,
+        story=True,
     )
     return movie, streams
-
-
-def meter(image):
-    """Cheap feedback from the unscaled frame, before contact-sheet resampling."""
-    import numpy as np
-
-    pixels = np.asarray(image)
-    y = np.asarray(image.convert("L"))
-    p05, p50, p95 = np.percentile(y, (5, 50, 95))
-    hot = float(np.mean(y >= 235))
-    dark = float(np.mean(y <= 12))
-    flags = []
-    if hot > 0.08:
-        flags.append("broad_highlights")
-    if dark > 0.4:
-        flags.append("deep_shadows")
-    if p95 - p05 < 48:
-        flags.append("low_contrast")
-    return dict(
-        luma_p05=round(float(p05), 2),
-        luma_median=float(p50),
-        luma_p95=round(float(p95), 2),
-        bright_fraction=round(hot, 6),
-        shadow_fraction=round(dark, 6),
-        near_peak_channel_fraction=round(float(np.mean(pixels.max(axis=2) >= 245)), 6),
-        review=flags,
-    )
 
 
 class Sequence:
@@ -237,8 +142,14 @@ class Sequence:
         self.parts = path_checked(self.root / "parts")
         self.shots = doc["shots"]
         self.frames = sum(s["frames"] for s in self.shots)
-        self.specs = [compile_shot(doc, s, files) for s in self.shots]
-        self.models = {n: decode(files[f]) for n, f in doc.get("models", {}).items()}
+
+    @cached_property
+    def specs(self):
+        return [compile_shot(self.doc, s, self.files) for s in self.shots]
+
+    @cached_property
+    def models(self):
+        return {n: decode(self.files[f]) for n, f in self.doc.get("models", {}).items()}
 
     def spans(self):
         for index, spec in enumerate(self.specs):
@@ -250,15 +161,17 @@ class Sequence:
     def part(self, k):
         return path_checked(self.parts / (k + ".h264"))
 
-    def valid(self, k):
+    def verified_hash(self, k):
         path = self.part(k)
         stamp = path_checked(path.with_suffix(".sha256"))
-        return (
-            path.is_file()
-            and stamp.is_file()
-            and stamp.stat().st_size == 64
-            and stamp.read_bytes() == file_hash(path).encode()
-        )
+        if path.is_file() and stamp.is_file() and stamp.stat().st_size == 64:
+            sha = file_hash(path)
+            if stamp.read_bytes() == sha.encode():
+                return sha
+        return None
+
+    def valid(self, k):
+        return self.verified_hash(k) is not None
 
     def plan(self):
         missing = {}
@@ -318,109 +231,6 @@ class Sequence:
 
         return Stage(self.specs[i], self.models, self.args.aspect)
 
-    def scout(self, worker=None, profile=None):
-        """Reuse identical shots, even across revisions, without trusting damaged tiles."""
-        n = len(self.shots)
-        need(n <= 48, "scout supports up to 48 shots")
-        folder = path_checked(self.root / "scouts")
-
-        def cached(path):
-            proof = path_checked(path.with_suffix(".json"))
-            if path.is_file() and proof.is_file():
-                try:
-                    data = decode(proof.read_bytes())
-                    rec = data["record"]
-                    if (
-                        key(rec) == data["checksum"]
-                        and rec["id"] == path.stem
-                        and rec["sha256"] == file_hash(path)
-                    ):
-                        return rec["metering"]
-                except (KeyError, TypeError, ValueError):
-                    pass
-            return None
-
-        def save(path, image, readings):
-            buf = io.BytesIO()
-            image.save(buf, "PNG", compress_level=2)
-            payload = buf.getvalue()
-            rec = dict(id=path.stem, sha256=digest(payload), metering=readings)
-            publish(path, payload)
-            publish(
-                path.with_suffix(".json"), stable(dict(checksum=key(rec), record=rec))
-            )
-
-        ids = [key([self.view, self.runtime, spec]) for spec in self.specs]
-        path = path_checked(folder / (key(ids) + ".png"))
-        readings = cached(path)
-        if readings is not None:
-            return dict(
-                sheet=str(path),
-                rendered_frames=0,
-                cached=True,
-                metering=readings,
-                runtime_rechecked=worker is not None,
-            )
-        need(
-            worker is not None,
-            "no verified scout for this view, request a positive budget",
-        )
-        from PIL import Image
-
-        tiles = {k: path_checked(folder / "tiles" / (k + ".png")) for k in ids}
-        records = {k: cached(p) for k, p in tiles.items()}
-        missing = sum(r is None for r in records.values())
-        need(self.args.budget >= missing, f"scout needs {missing} new frames")
-        w, h = profile["width"], profile["height"]
-        ratio = min(1, 560 / w, 480 / h)
-        tw, th = round(w * ratio), round(h * ratio)
-        cols = math.ceil(math.sqrt(n * th * 1.75 / tw))
-        cols = n if n <= 3 and tw >= th else min(cols, n)
-        readings = []
-        sheet = Image.new(
-            "RGB",
-            (cols * (tw + 6) - 6, math.ceil(n / cols) * (th + 6) - 6),
-            (12, 18, 27),
-        )
-        for i, k in enumerate(ids):
-            if records[k] is None:
-                stage = self.stage(i)
-                idx = self.shots[i]["frames"] // 2
-                raw = sp.check_output(
-                    [
-                        worker,
-                        str(w),
-                        str(h),
-                        "2" if profile["mode"] == "film" else "1",
-                        str(profile["lanes"]),
-                    ],
-                    input=(stage.header + stage.frame(idx)).encode(),
-                    timeout=60,
-                )
-                need(len(raw) == w * h * 3, "incomplete still")
-                frame = Image.frombytes("RGB", (w, h), raw)
-                reading = dict(frame=idx, **meter(frame))
-                if stage.visibility:
-                    reading["visibility"] = stage.visibility
-                    if stage.visibility["missed_after"]:
-                        reading["review"].append("face_visibility")
-                tile = frame.resize((tw, th), Image.Resampling.LANCZOS)
-                records[k] = reading
-                save(tiles[k], tile, reading)
-                sheet.paste(tile, (i % cols * (tw + 6), i // cols * (th + 6)))
-            else:
-                with Image.open(tiles[k]) as tile:
-                    sheet.paste(tile, (i % cols * (tw + 6), i // cols * (th + 6)))
-            readings.append(dict(index=i, **records[k]))
-        save(path, sheet, readings)
-        return dict(
-            sheet=str(path),
-            rendered_frames=missing,
-            cached=False,
-            metering=readings,
-            runtime_rechecked=True,
-        )
-
     def run(self):
         a = self.args
         need(0 <= a.budget <= MAX, "invalid new-frame budget")
@@ -431,7 +241,7 @@ class Sequence:
         ):
             return self.result()
         if a.action == "scout" and a.budget == 0:
-            return self.scout()
+            return scout(self)
         if a.action == "render" and a.budget < 30:
             plan0 = self.plan()
             if plan0["next_budget"] > a.budget:
@@ -441,15 +251,17 @@ class Sequence:
         self.runtime = key(platform)
         publish(self.runtime_file, stable(dict(key=self.runtime)))
         if a.action == "scout":
-            return self.scout(worker, profile)
+            return scout(self, worker, profile)
         mkdir(self.parts)
         count = 0
         parts = []
         hashes = []
         last = None
+        verified = {}
         for i, start, end, k in self.spans():
             part = self.part(k)
-            if not self.valid(k):
+            sha = verified.get(k) or self.verified_hash(k)
+            if sha is None:
                 if count + end - start > a.budget:
                     return dict(
                         self.plan(),
@@ -465,15 +277,14 @@ class Sequence:
                 )
                 with tempfile.TemporaryDirectory(dir=self.parts) as d:
                     temp = Path(d) / "shot.h264"
-                    checkpoints.encode(
-                        worker, profile, packets.encode(), temp, end - start
-                    )
+                    media.encode(worker, profile, packets.encode(), temp, end - start)
                     sha = file_hash(temp)
                     publish(part, source=temp, expected=sha)
                     publish(part.with_suffix(".sha256"), sha.encode())
                 count += end - start
             parts.append(part)
-            hashes.append([k, file_hash(part)])
+            verified[k] = sha
+            hashes.append([k, sha])
         delivery = dict(
             view=self.view,
             segments=hashes,
@@ -491,19 +302,26 @@ class Sequence:
         )
         path = path_checked(self.root / "movies" / (key(delivery) + ".mp4"))
         proof = path_checked(path.with_suffix(".json"))
-        if (
-            path.exists()
-            and proof.exists()
-            and decode(proof.read_bytes())["sha256"] == file_hash(path)
-        ):
-            streams = decode(proof.read_bytes())["streams"]
+        record = (
+            decode(proof.read_bytes()) if proof.is_file() and path.is_file() else None
+        )
+        if record and record["sha256"] == file_hash(path):
+            streams = record["streams"]
+            movie_hash = record["sha256"]
         else:
             with tempfile.TemporaryDirectory(dir=self.root) as d:
                 movie, streams = mux(
-                    Path(d), parts, self.shots, self.files, profile, self.frames
+                    Path(d),
+                    parts,
+                    self.shots,
+                    self.files,
+                    profile,
+                    self.frames,
+                    hashes=[h for _, h in hashes],
                 )
-                publish(path, source=movie, expected=file_hash(movie))
-                publish(proof, stable(dict(sha256=file_hash(path), streams=streams)))
+                movie_hash = file_hash(movie)
+                publish(path, source=movie, expected=movie_hash)
+                publish(proof, stable(dict(sha256=movie_hash, streams=streams)))
         publish(
             self.receipt,
             stable(
@@ -513,7 +331,7 @@ class Sequence:
                     view=self.view,
                     delivery=delivery,
                     streams=streams,
-                    sha256=file_hash(path),
+                    sha256=movie_hash,
                     shots=[s["id"] for s in self.shots],
                     lighting=[s["lighting"] for s in self.specs],
                     human_review="pending",

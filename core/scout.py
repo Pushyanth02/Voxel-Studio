@@ -5,6 +5,7 @@ import subprocess as sp
 import tempfile
 from pathlib import Path
 
+from .media import worker_command
 from .store import (
     LEGACY,
     digest,
@@ -82,7 +83,7 @@ def render(args, shots):
             return dict(**result, cached=True, rendered_frames=0)
         need(args.budget >= len(shots), "insufficient scout frame budget")
         cmd = (
-            [worker, str(w), str(h), str(int(profile["coverage"] ** 0.5)), str(profile["lanes"])]
+            worker_command(worker,profile)
             if detailed
             else [worker, str(w), "render", str(h)]
         )

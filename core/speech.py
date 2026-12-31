@@ -17,6 +17,18 @@ WORD = re.compile("[a-z]+(?:'[a-z]+)*")
 ROLES = ("guard", "scout", "narrator")
 
 
+def stamp(samples):
+    secs, ms = divmod((samples + 24) // 48, 1000)
+    return f"{secs // 3600:02}:{secs // 60 % 60:02}:{secs % 60:02},{ms:03}"
+
+
+def subtitles(cues):
+    return "".join(
+        f"{i + 1}\n{stamp(c['start'])} --> {stamp(c['end'])}\n{c['text']}\n\n"
+        for i, c in enumerate(cues)
+    ).encode()
+
+
 def read(path):
     p = path_checked(path)
     need(p.is_file() and p.stat().st_size <= 1_000_000, "missing or oversized " + p.name)

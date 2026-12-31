@@ -49,7 +49,7 @@ def identity(shot, files):
 
 
 def validated(shot, files):
-    from .story import decode
+    from .store import decode
 
     ident = identity(shot, files)
     timing = decode(files[shot["timing"]])

@@ -14,6 +14,7 @@ from .store import (
     HEX,
     ID,
     LEGACY,
+    decode,
     digest,
     filename,
     guard,
@@ -31,14 +32,6 @@ MOTIONS = ("idle", "step", "turn", "reaction", "block", "sit")
 CAMERAS = ("wide", "medium", "close", "orbit", "follow")
 SCHEMA = "voxel.story/1"
 MAX = 54000
-
-
-def decode(raw):
-    def unique(rows):
-        need(len(dict(rows)) == len(rows), "duplicate JSON field")
-        return dict(rows)
-
-    return json.loads(raw, object_pairs_hook=unique)
 
 
 def number(x, lo, hi):

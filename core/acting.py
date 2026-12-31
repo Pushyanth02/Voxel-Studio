@@ -7,7 +7,7 @@ import numpy as np
 from legacy.pipeline.phonemes import SHAPES
 
 from .performance import SHAPE
-from .speech import STEP, TOTAL, WORD
+from .speech import STEP, TOTAL, WORD, subtitles as subtitles
 from .store import need
 
 
@@ -132,14 +132,3 @@ def acting(sampler, faces):
         return result
 
     return pose
-
-
-def subtitles(cues):
-    def stamp(s):
-        ms = (s + 24) // 48
-        return f"00:00:{ms // 1000:02},{ms % 1000:03}"
-
-    return "".join(
-        f"{i + 1}\n{stamp(c['start'])} --> {stamp(c['end'])}\n{c['text']}\n\n"
-        for i, c in enumerate(cues)
-    ).encode()

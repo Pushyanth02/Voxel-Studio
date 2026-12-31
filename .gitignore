@@ -4,3 +4,5 @@ __pycache__/
 *.zip
 
 /work/
+.ruff_cache/
+.pytest_cache/

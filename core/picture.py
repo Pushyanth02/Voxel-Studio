@@ -2,7 +2,6 @@
 
 import math
 import os
-import shutil
 import subprocess as sp
 import tempfile
 from pathlib import Path

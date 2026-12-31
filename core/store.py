@@ -22,6 +22,14 @@ def need(test, reason):
         raise ValueError(reason)
 
 
+def decode(raw):
+    def unique(rows):
+        need(len(dict(rows)) == len(rows), "duplicate JSON field")
+        return dict(rows)
+
+    return json.loads(raw, object_pairs_hook=unique)
+
+
 def stable(value):
     return json.dumps(
         value, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")
@@ -30,6 +38,10 @@ def stable(value):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def key(obj):
+    return digest(stable(obj))
 
 
 def file_hash(path):
