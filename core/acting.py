@@ -6,21 +6,9 @@ import numpy as np
 
 from legacy.pipeline.phonemes import SHAPES
 
+from .performance import SHAPE
 from .speech import STEP, TOTAL, WORD
 from .store import need
-
-# jaw aperture, rounding, teeth exposure, cheek lift
-SHAPE = {
-    "A": (0, 0, 0, 0),
-    "B": (0.23, 0.08, 0.82, 0.1),
-    "C": (0.71, 0, 0.42, 0.68),
-    "D": (1, 0.14, 0.24, 0.24),
-    "E": (0.81, 0.82, 0.10, 0.16),
-    "F": (0.43, 1, 0, 0),
-    "G": (0.16, 0.06, 1, 0.32),
-    "H": (0.48, 0.17, 0.78, 0.15),
-    "X": (0, 0, 0, 0),
-}
 
 
 def captions(row, words):

@@ -8,7 +8,7 @@ import tempfile
 import wave
 from pathlib import Path
 
-from . import lighting, models, wardrobe
+from . import lighting, models, performance, wardrobe
 from .intake import data
 from .store import (
     HEX,
@@ -28,7 +28,7 @@ SETS = ("platform", "vault", "garden")
 PROPS = ("lamp", "crate", "pine", "bench", "gate", "books", "pot", "clock")
 GEAR = ("coat", "pack", "scarf", "cap", "goggles")
 MOTIONS = ("idle", "step", "turn", "reaction", "block", "sit")
-CAMERAS = ("wide", "medium", "close", "orbit")
+CAMERAS = ("wide", "medium", "close", "orbit", "follow")
 SCHEMA = "voxel.story/1"
 MAX = 54000
 
@@ -203,7 +203,7 @@ def validate(doc, files):
     for s in shots:
         fields(
             s,
-            "id frames actors place props text speaker take offset camera focus lighting",
+            "id frames actors place props text speaker take offset camera focus lighting timing spoken",
         )
         lighting.check(s.get("lighting", {}))
         need(
@@ -227,7 +227,20 @@ def validate(doc, files):
         )
         present = set()
         for actor in s["actors"]:
-            fields(actor, "id motion x z yaw")
+            fields(actor, "id motion x z yaw gesture hand look_at")
+            if "gesture" in actor:
+                need(actor["gesture"] in performance.GESTURES, "unknown gesture")
+                need(
+                    actor["gesture"] in ("nod", "shake")
+                    or actor.get("motion", "idle") in ("idle", "reaction", "turn"),
+                    "arm gestures need idle, turn or reaction",
+                )
+            if "hand" in actor:
+                need(
+                    actor.get("gesture") in ("offer", "halt")
+                    and actor["hand"] in ("left", "right"),
+                    "invalid gesture hand",
+                )
             key = actor["id"]
             need(
                 key in cast
@@ -243,6 +256,14 @@ def validate(doc, files):
             if "attach" in cast[key]:
                 count += sizes[cast[key]["attach"]["id"]]
         need(count <= 12000, "reduce props or simplify models")
+        for entry in s["actors"]:
+            if "look_at" in entry:
+                need(
+                    entry["look_at"] in present and entry["look_at"] != entry["id"],
+                    "look_at needs another visible actor",
+                )
+        if s.get("camera") == "follow":
+            need(present, "follow needs an actor")
         for key in ("speaker", "focus"):
             if key in s:
                 need(s[key] in present, "speaker or focus missing from shot")
@@ -260,6 +281,14 @@ def validate(doc, files):
                 len(takes(files[s["take"]])) <= (s["frames"] - offset) * 3200,
                 "take longer than shot " + s["id"],
             )
+        if "timing" in s or "spoken" in s:
+            need(
+                "speaker" in s and "take" in s,
+                "timing requires a visible speaker and a take",
+            )
+            performance.identity(s, files)
+            if "timing" in s:
+                performance.validated(s, files)
     need(total <= MAX, "story exceeds 30 minutes")
     return total
 
@@ -272,6 +301,7 @@ def snapshot(path):
     refs = [(v, "json") for v in doc.get("models", {}).values()] + [
         (s["take"], "wav") for s in doc["shots"] if "take" in s
     ]
+    refs.extend((s["timing"], "json") for s in doc["shots"] if "timing" in s)
     for name, ext in refs:
         need(
             re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,63}\." + ext, name)
@@ -339,33 +369,42 @@ class Story:
         return revision
 
     def export(self, doc, files, path):
-        out = path_checked(path)
         need(
-            not out.exists()
-            and not out.is_relative_to(LEGACY)
-            and not out.is_relative_to(self.root),
+            not path_checked(path).is_relative_to(self.root),
             "fresh external folder required",
         )
-        from .store import mkdir
+        return write_source(doc, files, path)
 
-        mkdir(out.parent)
-        with tempfile.TemporaryDirectory(dir=out.parent) as d:
-            stage = Path(d) / "source"
-            publish(
-                stage / "story.json",
-                (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode(),
-            )
-            for name, raw in files.items():
-                publish(stage / name, raw)
-            need(not out.exists(), "destination changed")
-            stage.rename(out)
-            sync_dir(out.parent)
-        return str(out)
+
+def write_source(doc, files, path):
+    out = path_checked(path)
+    need(
+        not out.exists() and not out.is_relative_to(LEGACY),
+        "fresh external folder required",
+    )
+    from .store import mkdir
+
+    mkdir(out.parent)
+    with tempfile.TemporaryDirectory(dir=out.parent) as d:
+        stage = Path(d) / "source"
+        publish(
+            stage / "story.json",
+            (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode(),
+        )
+        for name, raw in files.items():
+            publish(stage / name, raw)
+        need(not out.exists(), "destination changed")
+        stage.rename(out)
+        sync_dir(out.parent)
+    return str(out)
 
 
 def options(sub):
     actions = sub.add_parser("story").add_subparsers(dest="action", required=True)
     actions.add_parser("library")
+    align = actions.add_parser("align")
+    align.add_argument("source", type=Path)
+    align.add_argument("--out", required=True, type=Path)
     for action in (
         "draft",
         "bake",
@@ -414,12 +453,15 @@ def perform(a):
             props=PROPS,
             gear=GEAR,
             motions=MOTIONS,
+            gestures=performance.GESTURES,
             cameras=CAMERAS,
             looks=list(wardrobe.LOOKS),
             schema=SCHEMA,
             fps=30,
             max_frames=MAX,
         )
+    if a.action == "align":
+        return performance.align(a.source, a.out)
     if a.action == "draft":
         return draft(a.source, a.out)
     if a.action == "bake":

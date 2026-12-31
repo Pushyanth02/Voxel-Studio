@@ -193,15 +193,76 @@ def backdrop(scene, location):
         add(0, 0.46, -4, 14, 0.1, 0.74, 0xE9D4AB)
 
 
-def perform(scene, entry, design, origin, heading, t, jaw, models):
+def pose_at(entry, design, heading, t, face):
+    """Sample directly at t. Animation never depends on the last rendered frame."""
     pose = evaluate(
         design.get("profile", "tall"),
         entry.get("motion", "idle"),
         t,
-        face=jaw,
+        face={k: v for k, v in face.items() if k in ("open", "round")},
         heading=heading,
         style="block",
     )
+    pose["face"].update(face)
+    return pose
+
+
+def direct(pose, entry, t, sight=None):
+    """Joint-space gestures preserve segment lengths and floor contacts."""
+    j, f = pose["joints"], pose["frames"]
+    gesture = entry.get("gesture")
+    weight = math.sin(math.pi * t) ** 2
+    if gesture in ("offer", "halt"):
+        sign = -1 if entry.get("hand", "right") == "right" else 1
+        suffix = ".r" if sign < 0 else ".l"
+        stop = gesture == "halt"
+
+        # Anticipate with the shoulder. Flex the elbow later, then settle.
+        def smooth(x):
+            u = max(0, min(1, x))
+            return u * u * (3 - 2 * u)
+
+        speed = 0.26 if stop else 0.43
+        lift = smooth(t / speed) * smooth((1 - t) / 0.34)
+        bend = smooth((t - 0.065) / speed) * smooth((1 - t) / 0.28)
+        upper = (1.06 if stop else 0.83) * lift
+        lower = upper + (1.69 if stop else 0.93) * bend
+        pivot = (
+            f["chest"]
+            @ Rotation.from_euler(
+                "z", sign * (0.29 if stop else 0.16) * lift
+            ).as_matrix()
+        )
+        parent = j["shoulder" + suffix]
+        previous = parent
+        for part, angle in [("elbow", upper), ("wrist", lower), ("palm", lower)]:
+            k = part + suffix
+            old = j[k]
+            direction = pivot @ np.array([0, -math.cos(angle), math.sin(angle)])
+            j[k] = parent + direction * np.linalg.norm(old - previous)
+            parent, previous = j[k], old
+    if sight is None and gesture not in ("nod", "shake"):
+        return
+    pitch = 0.20 * weight if gesture == "nod" else 0.0
+    turn = 0.27 * weight * math.sin(4 * math.pi * t) if gesture == "shake" else 0.0
+    old = f["head"]
+    if sight is not None:
+        local = old.T @ sight
+        az = math.atan2(local[0], local[2])
+        elevation = math.atan2(local[1], math.hypot(local[0], local[2]))
+        turn += 0.76 * az
+        pitch -= min(0.18, max(-0.18, elevation))
+        pose["face"]["gaze"] = float(np.clip(az, -1, 1))
+    rel = f["chest"].T @ old
+    current = math.atan2(rel[0, 2], rel[2, 2])
+    turn = float(np.clip(current + turn, -0.73, 0.73)) - current
+    f["head"] = old @ yaw(turn) @ Rotation.from_euler("x", pitch).as_matrix()
+    delta = f["head"] @ old.T
+    for k in ("head", "mouth", "eye.l", "eye.r"):
+        j[k] = j["neck"] + delta @ (j[k] - j["neck"])
+
+
+def perform(scene, design, origin, pose, models):
     start = len(scene.items)
     actor(scene, pose, design["look"])
     u = dimensions(pose["profile"], "block")["unit"]
@@ -294,27 +355,54 @@ class Stage:
         scene = Boxes()
         heads = {}
         roots = []
+        cast = {}
+        positions = {}
         for k, e in enumerate(s["actors"]):
             name = e["id"]
             x = e.get("x", (k - (len(s["actors"]) - 1) / 2) * 1.36)
             origin = np.array((x, 0.0, e.get("z", 0)))
             face = {}
-            if s["speaker"] == name and s["mouth"]:
-                face = {"open": s["mouth"][i], "round": s["mouth"][i] * 0.56}
-            h, r = perform(
-                scene,
-                e,
-                s["cast"][name],
-                origin,
-                e.get("yaw", -0.32 * np.sign(x)),
-                t,
-                face,
-                self.models,
+            if s["speaker"] == name:
+                if s.get("visemes"):
+                    face = dict(
+                        zip(("open", "round", "teeth", "cheek"), s["visemes"][i])
+                    )
+                elif s["mouth"]:
+                    face = {"open": s["mouth"][i], "round": s["mouth"][i] * 0.56}
+            design = s["cast"][name]
+            pose = pose_at(e, design, e.get("yaw", -0.32 * np.sign(x)), t, face)
+            cast[name] = (e, design, origin, pose)
+            positions[name] = origin + pose["joints"]["head"] * design.get("scale", 1)
+        # All gaze targets come from one snapshot, independent of draw order.
+        for name, (e, design, origin, pose) in cast.items():
+            sight = (
+                positions[e["look_at"]] - positions[name] if "look_at" in e else None
             )
+            direct(pose, e, t, sight)
+            h, r = perform(scene, design, origin, pose, self.models)
             heads[name] = h
             roots.append(r)
         cam = s["camera"]
-        if heads and cam in ("close", "medium"):
+        if cam == "follow":
+            name = s["focus"] or next(iter(heads))
+            entry, design, origin, pose = cast[name]
+            scale = design.get("scale", 1.0)
+            size = dimensions(pose["profile"], "block")["height"] * scale
+            # Analytic tracking uses planted feet, suppressing gait sway and
+            # preventing discontinuities when the subject crosses world zero.
+            root = (
+                origin
+                + np.mean([pose["joints"][k] for k in ("ankle.l", "ankle.r")], axis=0)
+                * scale
+            )
+            forward = pose["frames"]["feet"][:, 2]
+            target = root + 0.18 * size * forward
+            target[1] = size * 0.535
+            distance = 2.43 * size
+            height = size * (1.51 - 0.12 * smooth) * max(1, 0.68 / self.ratio)
+            az = math.atan2(forward[0], forward[2]) - 0.47 + 0.34 * smooth
+            rise = 0.17 * size
+        elif heads and cam in ("close", "medium"):
             head = heads[s["focus"] or next(iter(heads))]
             close = cam == "close"
             target = head - [0, 0.089 if close else 0.28, 0]

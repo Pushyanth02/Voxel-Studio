@@ -10,7 +10,7 @@ import tempfile
 import wave
 from pathlib import Path
 
-from . import checkpoints, lighting
+from . import checkpoints, lighting, performance
 from .picture import estimate, plan
 from .store import digest, file_hash, mkdir, need, path_checked, publish, stable
 from .story import MAX, decode, takes
@@ -52,7 +52,8 @@ def compile_shot(doc, s, files):
         if name in names
     }
     jaw = []
-    if "speaker" in s and "take" in s:
+    phones = performance.track(s, files) if "timing" in s else []
+    if not phones and "speaker" in s and "take" in s:
         jaw = mouth(takes(files[s["take"]]), s.get("offset", 0), s["frames"])
     return dict(
         lighting=lighting.resolve(place, s),
@@ -66,6 +67,7 @@ def compile_shot(doc, s, files):
         focus=s.get("focus", s.get("speaker")),
         speaker=s.get("speaker"),
         mouth=jaw,
+        visemes=phones,
     )
 
 
@@ -276,6 +278,11 @@ class Sequence:
             repeated_frames=repeats,
             next_budget=next_budget,
             pending_by_shot=missing,
+            lip_sync={
+                s["id"]: ("phonemes" if "timing" in s else "amplitude")
+                for s in self.shots
+                if "take" in s and "speaker" in s
+            },
             estimated_mib=estimate(pixels, 2 if self.args.quality == "film" else 1),
             runtime_rechecked=False,
             has_receipt=self.receipt.exists(),

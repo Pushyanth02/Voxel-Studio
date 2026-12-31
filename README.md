@@ -1,4 +1,44 @@
-# Voxel Studio v1 · Phase 7
+# Voxel Studio v1 · Phase 8.1
+
+This first Phase 8 build adds joint-driven gestures, mutual gaze, a follow camera and timed mouth shapes to the Phase 7 story workflow. The light presets, animated exposure, bloom and renderer are unchanged. The Lumen example uses the same 450 frames and four original recordings as the Phase 7 example.
+
+## Direct a performance
+
+The example below shows a shot in a story that defines Lea and Orin in its cast and archive in its places. No new dependencies are required for gestures or the camera.
+
+```json
+{
+  "id": "offer",
+  "place": "archive",
+  "frames": 78,
+  "camera": "follow",
+  "focus": "Lea",
+  "actors": [
+    {"id":"Lea","motion":"step","yaw":0.65,"look_at":"Orin"},
+    {"id":"Orin","gesture":"offer","hand":"right","look_at":"Lea"}
+  ]
+}
+```
+
+- Use `gesture` with `nod`, `shake`, `offer` or `halt`. Gestures use the local duration of a shot. Arm gestures use a right or left hand, default right. They work with idle, reaction or turn. Keep the same hand as an attached prop when presenting it. An offer leaves ownership unchanged.
+- Use `look_at` to target a different visible actor. Head rotation is limited and eyes move toward the target. Position bodies facing roughly toward one another. Check the line of sight and any props manually.
+- Set `camera` to `follow` for a moving full-body view. It follows the focus actor, then the speaker, then the first actor. The camera uses floor position, heading, scale and aspect. It does not solve scenery occlusion.
+
+## Time recorded dialogue
+
+Use a 48 kHz mono PCM16 take, a visible speaker, and the exact words in `spoken`. If omitted, initial alignment uses the caption in `text`. Spell numbers as words. For new English timings, install PocketSphinx 5 with NumPy and SciPy locally. Alignment runs offline. Use a fresh output folder.
+
+```sh
+python v1.py story align ../scene/story.json --out ../aligned
+python -S v1.py --store ../jobs story import Performance ../aligned/story.json
+python -S v1.py --store ../jobs story plan Performance
+```
+
+The aligner writes a portable copy with sample-indexed word and phone timing files. It skips narration. Each timing binds to the speaker ID, transcript, audio hash and sample count. The story plan reports `lip_sync` by shot. Timed lines drive jaw, rounding, teeth and cheek controls, including closures on P, B and M. Untimed lines retain the Phase 7 amplitude fallback. Alignment estimates timing against a supplied transcript. It does not certify that the actor spoke the correct line.
+
+For caption-only changes edit `text` and keep `spoken` and the timing file. For a new take or speaker update the transcript and remove just that shot's `timing` field before running align again. Valid existing files are reused. Reuse, import, plan and export work with Python -S. The bundled Lumen project is already aligned. Keep the files together. Inspect voice consent and distribution rights before sharing.
+
+## Phase 7 · Story foundation
 
 Use `story` to build original multi-shot films on the block rig. Each shot can have its own camera, cast, lights, props, caption and voice take. The Phase 6 `workspace` commands below continue to run the fixed pilot. Their original lighting, lip-sync and mix are preserved.
 
@@ -66,8 +106,8 @@ In plain text use `@platform Uma Teo` to set the location and visible actors. Ea
 - Each cast entry needs `look`, a built-in name or a wardrobe object with base and colors. Optional `profile` is tall or field. Uniform `scale` ranges from 0.7 to 1.3. Use `gear` with coat, pack, scarf, cap and goggles. To mount a baked model use `"attach":{"id":"key","socket":"right","scale":0.84}`. Sockets are left, right, back and head. Check combinations and grip clearance visually.
 - Each place names a `set` from platform, vault or garden. Add reusable `props` here and shot-specific props in a shot. Example prop entry is `{"id":"lamp","x":-2,"z":-1.3}`. Use metres, Y up, +Z forward, radians for yaw. Optional scale defaults to 1. Prop count, geometry and placement limits are checked on import.
 - Each shot needs a unique `id`, `place`, `frames` and `actors`. Actors are an ordered list of up to six entries such as `{"id":"Uma","motion":"turn"}`. Omit x, z and yaw for automatic placement. Choose idle, step, turn, reaction, block or sit. A step walks forward. Stage a bench for sit if needed. Scenes are independent cuts. Use the earlier fight workflow for the choreographed duel.
-- Camera choices are wide, orbit, medium and close. Close and medium follow `focus`, then `speaker`, then the first actor. Set a visible speaker for on-screen speech. Omit speaker for narration. Use a single line of printable `text` up to 480 characters as an optional subtitle.
-- Optional `take` is one mono PCM16 48 kHz WAV per shot. Place files beside story.json. An optional `offset` delays speech and caption by that many frames. A take must fit its shot. Motion uses a smoothed voice amplitude envelope for mouth opening. The story output has a dry AAC track and optional selectable subtitles. It does not add a score or infer phonemes.
+- Camera choices are wide, orbit, medium, close and follow. Close and medium follow `focus`, then `speaker`, then the first actor. Set a visible speaker for on-screen speech. Omit speaker for narration. Use a single line of printable `text` up to 480 characters as an optional subtitle.
+- Optional `take` is one mono PCM16 48 kHz WAV per shot. Place files beside story.json. An optional `offset` delays speech and caption by that many frames. A take must fit its shot. Without timing data, motion uses a smoothed voice amplitude envelope for mouth opening. The story output has a dry AAC track and optional selectable subtitles. The render command does not add a score or run the optional aligner.
 - Asset filenames use one portable ID with a .json or .wav suffix. The script limit is 2 MiB, each prop is at most 1 MiB and the referenced assets total at most 128 MiB.
 
 ## Bake assets
