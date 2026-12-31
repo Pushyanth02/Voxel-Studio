@@ -15,7 +15,7 @@ from PIL import Image
 
 from core import checkpoints, lighting, models, story
 from core.intake import intake
-from core.sequence import Sequence, compile_shot, meter, stamp
+from core.sequence import Sequence, compile_shot, meter, mux, stamp
 from core.staging import Stage
 from core.store import ROOT, stable
 from v1 import run
@@ -265,6 +265,45 @@ class ProjectTests(unittest.TestCase):
         self.assertGreater(bright.mean(), neutral.mean())
         self.assertLess(dim.mean(), neutral.mean())
         self.assertLess(no_lamp.mean(), neutral.mean())
+
+    def test_sparse_caption_mux_is_stable(self):
+        part = self.work / "second.h264"
+        sp.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=s=480x270:r=30:d=1",
+                "-c:v",
+                "libx264",
+                "-threads",
+                "1",
+                "-bf",
+                "0",
+                "-f",
+                "h264",
+                part,
+            ],
+            check=True,
+        )
+        shots = [
+            dict(frames=30, text="One"),
+            dict(frames=360),
+            dict(frames=60, text="Two"),
+        ]
+        movies = []
+        for i in range(2):
+            dest = self.work / str(i)
+            dest.mkdir()
+            movie, streams = mux(
+                dest, [part] * 15, shots, {}, dict(width=480, height=270), 450
+            )
+            self.assertEqual(streams[-1]["codec_name"], "mov_text")
+            movies.append(movie.read_bytes())
+        self.assertEqual(*movies)
 
     def test_short_render_resume_and_replay(self):
         self.doc["shots"] = self.doc["shots"][:2]

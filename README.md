@@ -23,7 +23,7 @@ python v1.py --store ../jobs story render Short --expect "$REV" --budget 180
 python -S v1.py --store ../jobs story result Short --expect "$REV"
 ```
 
-Use the same view for plan, render and result. Defaults are landscape, 270 and fast. Available aspects are landscape, square and portrait. Short edges are 270, 360, 540, 720 and 1080. Film uses four coverage samples per pixel. Set `--memory-mb` for a picture planning estimate. This does not enforce an OS limit or include every source document. Leave space for uncompressed audio, segment cache, temporary assembly and movies.
+Use the same view for plan, render and result. Defaults are landscape, 270 and fast. Available aspects are landscape, square and portrait. Short edges are 270, 360, 540, 720 and 1080. Film uses four coverage samples per pixel. Set `--memory-mb` for a picture planning estimate. This does not enforce an OS limit or include every source document. Leave space for uncompressed audio, segment cache, temporary assembly and movies. When a long film has widely spaced subtitles, FFmpeg may buffer encoded packets between cues. Keep additional memory available during assembly.
 
 ## Lighting and bloom
 

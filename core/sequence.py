@@ -127,6 +127,10 @@ def mux(folder, segments, shots, files, profile, frames):
             "aac",
             "-b:a",
             "128k",
+            # Sparse caption packets must not force partial interleaving
+            # according to the relative scheduling of the A/V encoders.
+            "-max_interleave_delta",
+            "0",
             "-movflags",
             "+faststart",
             movie,
