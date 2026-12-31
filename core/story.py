@@ -462,6 +462,7 @@ def perform(a):
             gear=GEAR,
             motions=MOTIONS,
             duel_moves=list(duel.MOVES),
+            visibility=["off","check","auto"],
             gestures=performance.GESTURES,
             cameras=CAMERAS,
             looks=list(wardrobe.LOOKS),

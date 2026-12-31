@@ -108,6 +108,36 @@ class ProjectTests(unittest.TestCase):
                 story.validate(raw, {})
         self.assertEqual(self.cmd("status")["revision"], rev)
 
+    def test_scout_reuse(self):
+        from unittest.mock import patch
+
+        self.doc["shots"] = self.doc["shots"][:2]
+        self.doc["shots"].append(dict(self.doc["shots"][0], id="reprise"))
+        rev = self.save()
+        with self.assertRaises(ValueError):
+            self.cmd("scout", "--budget", 0, rev=rev)
+        with patch("core.checkpoints.context", return_value=checkpoints.context()):
+            a = self.cmd("scout", "--budget", 2, rev=rev)
+            self.assertEqual(a["rendered_frames"], 2)
+            self.assertEqual([m["index"] for m in a["metering"]], [0, 1, 2])
+            with patch("core.checkpoints.context", side_effect=AssertionError):
+                b = self.cmd("scout", "--budget", 0, rev=rev)
+                self.assertFalse(b["runtime_rechecked"])
+                self.assertEqual(b["metering"], a["metering"])
+                path = Path(b["sheet"])
+                path.write_bytes(b"broken")
+                with self.assertRaises(ValueError):
+                    self.cmd("scout", "--budget", 0, rev=rev)
+            b = self.cmd("scout", "--budget", 1, rev=rev)
+            self.assertEqual(b["rendered_frames"], 0)
+            self.doc["shots"][1]["lighting"] = dict(volume=0.42)
+            rev = self.save(rev)
+            with self.assertRaises(ValueError):
+                self.cmd("scout", "--budget", 0, rev=rev)
+            c = self.cmd("scout", "--budget", 1, rev=rev)
+            self.assertEqual(c["rendered_frames"], 1)
+            self.assertNotEqual(c["sheet"], a["sheet"])
+
     def test_repeated_shots(self):
         shots = self.doc["shots"]
         shots.append(dict(shots[0], id="copy", text="New caption"))

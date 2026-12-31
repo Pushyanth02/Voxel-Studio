@@ -318,26 +318,59 @@ class Sequence:
 
         return Stage(self.specs[i], self.models, self.args.aspect)
 
-    def scout(self, worker, profile):
-        from PIL import Image
-
+    def scout(self, worker=None, profile=None):
+        """Reuse identical shots, even across revisions, without trusting damaged tiles."""
         n = len(self.shots)
         need(n <= 48, "scout supports up to 48 shots")
         folder = path_checked(self.root / "scouts")
-        path = path_checked(
-            folder / (key([self.view, self.runtime, self.specs]) + ".png")
+
+        def cached(path):
+            proof = path_checked(path.with_suffix(".json"))
+            if path.is_file() and proof.is_file():
+                try:
+                    data = decode(proof.read_bytes())
+                    rec = data["record"]
+                    if (
+                        key(rec) == data["checksum"]
+                        and rec["id"] == path.stem
+                        and rec["sha256"] == file_hash(path)
+                    ):
+                        return rec["metering"]
+                except (KeyError, TypeError, ValueError):
+                    pass
+            return None
+
+        def save(path, image, readings):
+            buf = io.BytesIO()
+            image.save(buf, "PNG", compress_level=2)
+            payload = buf.getvalue()
+            rec = dict(id=path.stem, sha256=digest(payload), metering=readings)
+            publish(path, payload)
+            publish(
+                path.with_suffix(".json"), stable(dict(checksum=key(rec), record=rec))
+            )
+
+        ids = [key([self.view, self.runtime, spec]) for spec in self.specs]
+        path = path_checked(folder / (key(ids) + ".png"))
+        readings = cached(path)
+        if readings is not None:
+            return dict(
+                sheet=str(path),
+                rendered_frames=0,
+                cached=True,
+                metering=readings,
+                runtime_rechecked=worker is not None,
+            )
+        need(
+            worker is not None,
+            "no verified scout for this view, request a positive budget",
         )
-        proof = path_checked(path.with_suffix(".json"))
-        if path.is_file() and proof.is_file():
-            rec = decode(proof.read_bytes())
-            if file_hash(path) == rec["sha256"]:
-                return dict(
-                    sheet=str(path),
-                    rendered_frames=0,
-                    cached=True,
-                    metering=rec["metering"],
-                )
-        need(self.args.budget >= n, "scout needs one frame per shot")
+        from PIL import Image
+
+        tiles = {k: path_checked(folder / "tiles" / (k + ".png")) for k in ids}
+        records = {k: cached(p) for k, p in tiles.items()}
+        missing = sum(r is None for r in records.values())
+        need(self.args.budget >= missing, f"scout needs {missing} new frames")
         w, h = profile["width"], profile["height"]
         ratio = min(1, 560 / w, 480 / h)
         tw, th = round(w * ratio), round(h * ratio)
@@ -349,33 +382,44 @@ class Sequence:
             (cols * (tw + 6) - 6, math.ceil(n / cols) * (th + 6) - 6),
             (12, 18, 27),
         )
-        for i, s in enumerate(self.shots):
-            stage = self.stage(i)
-            raw = sp.check_output(
-                [
-                    worker,
-                    str(w),
-                    str(h),
-                    "2" if profile["mode"] == "film" else "1",
-                    str(profile["lanes"]),
-                ],
-                input=(stage.header + stage.frame(s["frames"] // 2)).encode(),
-                timeout=60,
-            )
-            need(len(raw) == w * h * 3, "incomplete still")
-            frame = Image.frombytes("RGB", (w, h), raw)
-            readings.append(dict(index=i, frame=s["frames"] // 2, **meter(frame)))
-            if stage.visibility:
-                readings[-1]["visibility"] = stage.visibility
-                if stage.visibility["missed_after"]:
-                    readings[-1]["review"].append("face_visibility")
-            tile = frame.resize((tw, th), Image.Resampling.LANCZOS)
-            sheet.paste(tile, (i % cols * (tw + 6), i // cols * (th + 6)))
-        buf = io.BytesIO()
-        sheet.save(buf, "PNG")
-        publish(path, buf.getvalue())
-        publish(proof, stable(dict(sha256=digest(buf.getvalue()), metering=readings)))
-        return dict(sheet=str(path), rendered_frames=n, cached=False, metering=readings)
+        for i, k in enumerate(ids):
+            if records[k] is None:
+                stage = self.stage(i)
+                idx = self.shots[i]["frames"] // 2
+                raw = sp.check_output(
+                    [
+                        worker,
+                        str(w),
+                        str(h),
+                        "2" if profile["mode"] == "film" else "1",
+                        str(profile["lanes"]),
+                    ],
+                    input=(stage.header + stage.frame(idx)).encode(),
+                    timeout=60,
+                )
+                need(len(raw) == w * h * 3, "incomplete still")
+                frame = Image.frombytes("RGB", (w, h), raw)
+                reading = dict(frame=idx, **meter(frame))
+                if stage.visibility:
+                    reading["visibility"] = stage.visibility
+                    if stage.visibility["missed_after"]:
+                        reading["review"].append("face_visibility")
+                tile = frame.resize((tw, th), Image.Resampling.LANCZOS)
+                records[k] = reading
+                save(tiles[k], tile, reading)
+                sheet.paste(tile, (i % cols * (tw + 6), i // cols * (th + 6)))
+            else:
+                with Image.open(tiles[k]) as tile:
+                    sheet.paste(tile, (i % cols * (tw + 6), i // cols * (th + 6)))
+            readings.append(dict(index=i, **records[k]))
+        save(path, sheet, readings)
+        return dict(
+            sheet=str(path),
+            rendered_frames=missing,
+            cached=False,
+            metering=readings,
+            runtime_rechecked=True,
+        )
 
     def run(self):
         a = self.args
@@ -386,6 +430,8 @@ class Sequence:
             a.action == "render" and a.budget == 0 and self.receipt.exists()
         ):
             return self.result()
+        if a.action == "scout" and a.budget == 0:
+            return self.scout()
         if a.action == "render" and a.budget < 30:
             plan0 = self.plan()
             if plan0["next_budget"] > a.budget:

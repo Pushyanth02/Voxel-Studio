@@ -80,12 +80,16 @@ def choose(stage):
     candidates = OFFSETS if spec["visibility"] == "auto" else OFFSETS[:1]
     scores = [0] * len(candidates)
     total = 0
-    for i in frames:
+
+    def sample(i, options):
+        nonlocal total
         scene, eye, target, height, faces = stage.layout(i, True)
         for start, end, points in faces:
             boxes = solids(stage.background + scene.items[:start] + scene.items[end:])
-            total += len(points)
-            for j, offset in enumerate(candidates):
+            if 0 in options:
+                total += len(points)
+            for j in options:
+                offset = candidates[j]
                 scores[j] += score(
                     adjust(eye, target, offset),
                     target,
@@ -94,6 +98,15 @@ def choose(stage):
                     points,
                     boxes,
                 )
+
+    # A clear camera is already optimal. Only search alternatives after a miss.
+    for i in frames:
+        sample(i, range(1))
+    if scores[0] and len(candidates) > 1:
+        for i in frames:
+            sample(i, range(1, len(candidates)))
+    else:
+        scores = scores[:1]
     best = scores.index(min(scores))
     angle, lift = candidates[best]
     return dict(

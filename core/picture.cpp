@@ -257,7 +257,7 @@ void drawFrame() {
   raster();
   if(grade.volume>0) atmosphere();
   if(grade.bloomGain>0)fill(bloom.begin(),bloom.end(),V{});
-  fill(defocus.begin(),defocus.end(),V{});
+  if(!studio && focus<3) fill(defocus.begin(),defocus.end(),V{});
   bands(height,[&](int lo,int hi){
     for(int y=lo;y<hi;y++) {
       int sy=y*aa;
@@ -280,7 +280,7 @@ void drawFrame() {
         if(grade.story)c=c*grade.exposure;
         image[y*width+x]=c;
         auto& b=bloom[(y/4)*bw+x/4];
-        defocus[(y/4)*bw+x/4]=defocus[(y/4)*bw+x/4]+c*(1.f/16);
+        if(!studio && focus<3) defocus[(y/4)*bw+x/4]=defocus[(y/4)*bw+x/4]+c*(1.f/16);
         if(grade.bloomGain>0){
           float weight=grade.story?brightPass(c,depth[i]>0?surf[mat[i]].g:0):sat((max({c.x,c.y,c.z})-155.f)/165.f);
           b=b+c*(weight/16.f);
@@ -288,7 +288,7 @@ void drawFrame() {
       }
     }
   });
-  if(focus<3) soft(defocus,1);
+  if(!studio && focus<3) soft(defocus,1);
   if(grade.bloomGain>0){
     int edge=grade.story ? min(width,height) : height;
     soft(bloom,max(1,int(edge*grade.radius/110)));
