@@ -69,6 +69,7 @@ def compile_shot(doc, s, files):
         mouth=jaw,
         visemes=phones,
         duel=s.get("duel"),
+        visibility=s.get("visibility", "off"),
     )
 
 
@@ -364,6 +365,10 @@ class Sequence:
             need(len(raw) == w * h * 3, "incomplete still")
             frame = Image.frombytes("RGB", (w, h), raw)
             readings.append(dict(index=i, frame=s["frames"] // 2, **meter(frame)))
+            if stage.visibility:
+                readings[-1]["visibility"] = stage.visibility
+                if stage.visibility["missed_after"]:
+                    readings[-1]["review"].append("face_visibility")
             tile = frame.resize((tw, th), Image.Resampling.LANCZOS)
             sheet.paste(tile, (i % cols * (tw + 6), i // cols * (th + 6)))
         buf = io.BytesIO()

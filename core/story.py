@@ -203,7 +203,7 @@ def validate(doc, files):
     for s in shots:
         fields(
             s,
-            "id frames actors place props text speaker take offset camera focus lighting timing spoken duel",
+            "id frames actors place props text speaker take offset camera focus lighting timing spoken duel visibility",
         )
         lighting.check(s.get("lighting", {}))
         need(
@@ -262,6 +262,12 @@ def validate(doc, files):
                     entry["look_at"] in present and entry["look_at"] != entry["id"],
                     "look_at needs another visible actor",
                 )
+        need(
+            s.get("visibility", "off") in ("auto", "check", "off"),
+            "invalid visibility mode",
+        )
+        if s.get("visibility", "off") != "off":
+            need(present, "visibility requires an actor")
         if "duel" in s:
             duel.validate(s, cast)
         if s.get("camera") == "follow":

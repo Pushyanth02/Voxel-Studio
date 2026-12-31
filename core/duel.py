@@ -17,7 +17,10 @@ def validate(s, cast):
     last = -50
     for b in beats:
         need(
-            isinstance(b, dict) and set(b) == {"frame", "move"} and b["move"] in MOVES,
+            isinstance(b, dict)
+            and set(b) == {"frame", "move"}
+            and isinstance(b["move"], str)
+            and b["move"] in MOVES,
             "unknown beat",
         )
         t = b["frame"]

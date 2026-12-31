@@ -6,7 +6,7 @@ import random
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from . import duel, lighting
+from . import duel, lighting, occlusion
 from .parts import Boxes, I, actor
 from .rig import dimensions, evaluate, yaw
 from .wardrobe import resolve
@@ -348,7 +348,11 @@ class Stage:
                 light(x, y + 1.6 * scale, z, 0x4DFFFF, 2 * scale, 0.65)
         self.header = f"-4 {len(bg.items)}\n" + bg.packet() + "-4 0\n"
 
-    def frame(self, i):
+        self.background = bg.items
+        self.visibility = None
+
+    def layout(self, i, probe=False):
+        faces = []
         s = self.spec
         t = i / max(1, s["frames"] - 1)
         smooth = t * t * (3 - 2 * t)
@@ -388,7 +392,17 @@ class Stage:
                 positions[e["look_at"]] - positions[name] if "look_at" in e else None
             )
             direct(pose, e, t, sight)
+            start = len(scene.items)
             h, r = perform(scene, design, origin, pose, self.models)
+            if probe and (
+                s["camera"] in ("orbit", "wide")
+                or name == (s["focus"] or next(iter(cast)))
+            ):
+                points = [
+                    origin + pose["joints"][k] * design.get("scale", 1)
+                    for k in ("eye.l", "eye.r", "mouth")
+                ]
+                faces.append((start, len(scene.items), points))
             heads[name] = h
             roots.append(r)
         cam = s["camera"]
@@ -445,6 +459,19 @@ class Stage:
             az = (0.34 if cam == "orbit" else 0.12) * (2 * smooth - 1)
             target[1] += duel.shake(beats, i)
         eye = target + [distance * math.sin(az), rise, distance * math.cos(az)]
+        return scene, eye, target, height, faces
+
+    def frame(self, i):
+        s = self.spec
+        t = i / max(1, s["frames"] - 1)
+        beats = s.get("duel")
+        scene, eye, target, height, _ = self.layout(i)
+        if s.get("visibility", "off") != "off":
+            if self.visibility is None:
+                self.visibility = occlusion.choose(self)
+            eye = occlusion.adjust(
+                eye, target, (self.visibility["yaw_degrees"], self.visibility["lift_m"])
+            )
         effects = "37 0 .15 -1.18 0 0 0 1 9 4.2 2.1 0 105 91 16765817 .34 .8\n"
         if self.loc == "platform":
             effects = "37 0 .1 -1.5 0 0 0 1 11 4.8 2.5 1 210 51 8105703 3.18 .91\n"
