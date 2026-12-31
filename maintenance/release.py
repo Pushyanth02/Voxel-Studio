@@ -29,8 +29,9 @@ def runtime():
         content = path_checked(ROOT / "legacy" / name).read_bytes()
         need(digest(content) == checksum, "legacy file changed while packaging")
         entries["legacy/" + name] = content
-    for name in ["v1.py", "AGENTS.md", "README.md"]:
+    for name in ["v1.py", "AGENTS.md"]:
         entries[name] = path_checked(ROOT / name).read_bytes()
+    entries["README.md"] = path_checked(ROOT / "GUIDE.md").read_bytes()
     for name in ("CLAUDE.md", "GEMINI.md"):
         entries[name] = entries["AGENTS.md"]
     # Only ship files from the reviewed list, even when other scripts are present.
