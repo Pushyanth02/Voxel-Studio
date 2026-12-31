@@ -65,7 +65,7 @@ def camera(f, aspect, angle, poses, detailed=False):
     return eye, target, h, bank
 
 
-def sparks(scene, f, detailed=False):
+def sparks(scene, f, detailed=False, point=POINT):
     elapsed = f - EVENT["bind"]
     if not 0 <= elapsed < 13:
         return ""
@@ -79,7 +79,7 @@ def sparks(scene, f, detailed=False):
         if t >= life:
             continue
         g = np.array([0, -6.5, 0])
-        origin = POINT + t * v + 0.5 * g * t * t + [0, 0, 0.059]
+        origin = point + t * v + 0.5 * g * t * t + [0, 0, 0.059]
         scale = 1 - t / life
         scene.box(
             origin,
@@ -89,7 +89,7 @@ def sparks(scene, f, detailed=False):
             1.5 * scale,
         )
     return "5 %.5f %.5f %.5f 0 0 0 1 16754229 1.65 %.6f\n" % (
-        *POINT,
+        *point,
         (2.15 if detailed else 3.30) * math.exp(-elapsed * 0.52),
     )
 

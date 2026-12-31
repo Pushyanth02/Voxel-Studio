@@ -8,7 +8,7 @@ import tempfile
 import wave
 from pathlib import Path
 
-from . import lighting, models, performance, wardrobe
+from . import duel, lighting, models, performance, wardrobe
 from .intake import data
 from .store import (
     HEX,
@@ -203,7 +203,7 @@ def validate(doc, files):
     for s in shots:
         fields(
             s,
-            "id frames actors place props text speaker take offset camera focus lighting timing spoken",
+            "id frames actors place props text speaker take offset camera focus lighting timing spoken duel",
         )
         lighting.check(s.get("lighting", {}))
         need(
@@ -262,6 +262,8 @@ def validate(doc, files):
                     entry["look_at"] in present and entry["look_at"] != entry["id"],
                     "look_at needs another visible actor",
                 )
+        if "duel" in s:
+            duel.validate(s, cast)
         if s.get("camera") == "follow":
             need(present, "follow needs an actor")
         for key in ("speaker", "focus"):
@@ -453,6 +455,7 @@ def perform(a):
             props=PROPS,
             gear=GEAR,
             motions=MOTIONS,
+            duel_moves=list(duel.MOVES),
             gestures=performance.GESTURES,
             cameras=CAMERAS,
             looks=list(wardrobe.LOOKS),

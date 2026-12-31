@@ -68,6 +68,7 @@ def compile_shot(doc, s, files):
         speaker=s.get("speaker"),
         mouth=jaw,
         visemes=phones,
+        duel=s.get("duel"),
     )
 
 
@@ -80,9 +81,12 @@ def soundtrack(shots, files, folder):
             start = s.get("offset", 0) * 1600
             n = s["frames"] * 1600
             pcm = takes(files[s["take"]]) if "take" in s else b""
-            wav.writeframesraw(
-                bytes(start * 2) + pcm + bytes((n - start) * 2 - len(pcm))
-            )
+            track = bytes(start * 2) + pcm + bytes((n - start) * 2 - len(pcm))
+            if s.get("duel"):
+                from .duel import mix
+
+                track = mix(s, track)
+            wav.writeframesraw(track)
             if s.get("text"):
                 a = cursor + start
                 b = cursor + n if not pcm else min(cursor + n, a + len(pcm) // 2 + 4800)
@@ -278,6 +282,9 @@ class Sequence:
             repeated_frames=repeats,
             next_budget=next_budget,
             pending_by_shot=missing,
+            impacts=[
+                dict(shot=s["id"], **b) for s in self.shots for b in s.get("duel", [])
+            ],
             lip_sync={
                 s["id"]: ("phonemes" if "timing" in s else "amplitude")
                 for s in self.shots
@@ -425,6 +432,7 @@ class Sequence:
                     s["frames"],
                     s.get("offset", 0),
                     s.get("text", ""),
+                    s.get("duel"),
                     digest(self.files[s["take"]]) if "take" in s else None,
                 ]
                 for s in self.shots

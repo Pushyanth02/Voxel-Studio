@@ -39,11 +39,21 @@ def curves(role):
 TRACKS = {k: curves(k) for k in ROLES}
 
 
-def performance(f, role, style="cinematic"):
+def performance(f, role, style="cinematic", exchange=None):
     profile, sign, x0 = ROLES[role]
     p = dimensions(profile, style)
     guard = role == "guard"
     advance, drop, lean, twist, reach, height, deg, offset = TRACKS[role](f)
+    if exchange:
+        point, power = exchange
+        ready = blend(f, 176, 190)
+        params = TRACKS[role](f) * (1 - ready) + TRACKS[role](140) * ready
+        advance, drop, lean, twist, reach, height, deg, offset = params
+        wind = blend(f, 140, 150) * (1 - blend(f, 151, 159))
+        deg += wind * (point[1] - POINT[1]) * (61 if guard else -36)
+        bind = blend(f, 153, 160) * (1 - blend(f, 162, 168))
+        goal = math.degrees(math.atan2(point[1] - height, sign * (point[0] - x0) - advance - reach))
+        deg += (goal - deg) * bind
     angle = math.radians(deg)
     # Keep the blade flats one thickness apart for the three-frame bind.
     center = [-THICK / 2 - offset, height, advance + reach]
@@ -56,6 +66,14 @@ def performance(f, role, style="cinematic"):
         back = blend(f, 172, 188)
         foot = 0.457 * u - 0.385 * back
         air = 0.119 * math.sin(math.pi * u) + 0.075 * math.sin(math.pi * back)
+    if exchange:
+        # Return the lead foot through the air so each beat can chain.
+        if guard:
+            back = blend(f, 171, 190)
+            foot *= 1 - back
+            air += 0.068 * math.sin(math.pi * back)
+        else:
+            foot = 0.457 * (u - back)
     feet = {}
     for side, k in SIDES.items():
         front = k == sign
@@ -67,6 +85,8 @@ def performance(f, role, style="cinematic"):
             ]
         )
     inhale = math.sin(f * 0.127 + sign) * 0.007 * (1 - blend(f, 135, 150) + blend(f, 182, 205))
+    if exchange:
+        inhale = 0
     start = CUT["listener"] if guard else CUT["answer"]
     response = blend(f, start + 2, start + 16)
     release = blend(f, start + 24, start + 42)
@@ -74,6 +94,9 @@ def performance(f, role, style="cinematic"):
         0.172 * math.sin((f - start) * 0.135) if f > start else 0
     ) * response * (1 - release)
     pitch += 0.12 * blend(f, 166, 171) * (1 - blend(f, 172, 186))
+    if exchange:
+        shock = power * blend(f, 160, 164) * (1 - blend(f, 164, 177))
+        pitch -= shock * (0.19 if guard else 0.13)
     look = -twist * 1.28 - sign * (0.375 + 0.085 * response - 0.115 * release)
     stance = dict(
         feet=feet,
@@ -94,6 +117,10 @@ def performance(f, role, style="cinematic"):
         blink=blink,
         open=0.08 * response * (1 - release),
     )
+    if exchange:
+        face.update(
+            blink=max(1 - abs(f - 164) / 2.6, 0), brow=-0.63 + 0.94 * shock, open=0.49 * shock
+        )
     pose = evaluate(
         profile,
         style=style,

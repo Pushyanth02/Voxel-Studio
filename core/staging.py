@@ -6,7 +6,7 @@ import random
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from . import lighting
+from . import duel, lighting
 from .parts import Boxes, I, actor
 from .rig import dimensions, evaluate, yaw
 from .wardrobe import resolve
@@ -355,6 +355,8 @@ class Stage:
         scene = Boxes()
         heads = {}
         roots = []
+        beats = s.get("duel")
+        pair = duel.poses(beats, i) if beats else None
         cast = {}
         positions = {}
         for k, e in enumerate(s["actors"]):
@@ -370,7 +372,14 @@ class Stage:
                 elif s["mouth"]:
                     face = {"open": s["mouth"][i], "round": s["mouth"][i] * 0.56}
             design = s["cast"][name]
-            pose = pose_at(e, design, e.get("yaw", -0.32 * np.sign(x)), t, face)
+            if pair:
+                pose = pair[k]
+                origin = np.zeros(3)
+                pose["face"].update(face)
+                if design.get("attach", {}).get("socket") in ("left", "right"):
+                    design = {key: v for key, v in design.items() if key != "attach"}
+            else:
+                pose = pose_at(e, design, e.get("yaw", -0.32 * np.sign(x)), t, face)
             cast[name] = (e, design, origin, pose)
             positions[name] = origin + pose["joints"]["head"] * design.get("scale", 1)
         # All gaze targets come from one snapshot, independent of draw order.
@@ -427,11 +436,27 @@ class Stage:
             )
             az = (0.55 if cam == "orbit" else 0.19) * (2 * smooth - 1)
             rise = 0.69 if cam == "orbit" else 0.31
+        if beats:
+            # Keep both soles and blade tips in frame during the strike.
+            height = max(3.0, 4.28 / self.ratio)
+            distance = max(5.8, height * 1.42)
+            target = np.array([0.08, 1.16, 0.0])
+            rise = 0.27
+            az = (0.34 if cam == "orbit" else 0.12) * (2 * smooth - 1)
+            target[1] += duel.shake(beats, i)
         eye = target + [distance * math.sin(az), rise, distance * math.cos(az)]
         effects = "37 0 .15 -1.18 0 0 0 1 9 4.2 2.1 0 105 91 16765817 .34 .8\n"
         if self.loc == "platform":
             effects = "37 0 .1 -1.5 0 0 0 1 11 4.8 2.5 1 210 51 8105703 3.18 .91\n"
         effects += "".join(self.lights)
+        impact = ""
+        if beats:
+            from .direction import sparks
+            from .fight import EVENT
+
+            age, point, _ = duel.at(beats, i)
+            impact = sparks(scene, EVENT["bind"] + age, True, np.array(point))
+            effects += impact
         header = " ".join(
             map(
                 str,
@@ -444,7 +469,7 @@ class Stage:
                     height,
                     0,
                     1,
-                    len(scene.items) + 1 + len(self.lights),
+                    len(scene.items) + 1 + len(self.lights) + bool(impact),
                 ],
             )
         )
