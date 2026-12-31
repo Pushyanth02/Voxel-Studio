@@ -1,0 +1,11 @@
+{
+  "license": "CC0-1.0",
+  "local_use": true,
+  "author": "Voxel Studio",
+  "title": "prism",
+  "source": "prism.glb",
+  "evidence": "Original geometry authored for the Phase 7 example. CC0-1.0.",
+  "metres_per_unit": 1,
+  "up": "Y",
+  "sha256": "6a010e9cf8a07d8025ae01c2d26636d2faa8ca475bb0c0ab5af422cc8447d32c"
+}

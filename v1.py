@@ -17,9 +17,10 @@ def run(argv):
     parser = Parser()
     parser.add_argument("--store", type=Path, default=ROOT / ".v1-state")
     sub = parser.add_subparsers(required=True, dest="cmd")
-    from core import pilot, review, rig_cli, voice_cli, workspace
+    from core import pilot, review, rig_cli, voice_cli, workspace, story
 
     workspace.options(sub)
+    story.options(sub)
 
     rig_cli.options(sub)
     pilot.options(sub)
@@ -62,11 +63,15 @@ def run(argv):
         "speech",
         "picture-scout",
     ):
-        sub.choices[cmd].add_argument("--style", choices=("block", "cinematic"), default="block")
+        sub.choices[cmd].add_argument(
+            "--style", choices=("block", "cinematic"), default="block"
+        )
     for cmd in ("speech", "fight", "picture-scout"):
         sub.choices[cmd].add_argument("--guard-look")
         sub.choices[cmd].add_argument("--scout-look")
     a = parser.parse_args(argv)
+    if a.cmd == "story":
+        return story.perform(a)
     if a.cmd in ("workspace", "pack-check"):
         return workspace.perform(a)
     if hasattr(a, "guard_look"):
@@ -108,7 +113,8 @@ def run(argv):
         from core.native import package
 
         return dict(
-            phase="M6",
+            phase="M7",
+            story=dict(schema=story.SCHEMA, max_frames=story.MAX, fps=30),
             workspace=dict(
                 schema="voxel.workspace/1",
                 pack="voxel.wardrobe/1",
@@ -117,13 +123,17 @@ def run(argv):
             ),
             body_styles=["block", "cinematic"],
             default_style="block",
-            optional_speech={name: bool(util.find_spec(name)) for name in ("pocketsphinx", "vosk")},
+            optional_speech={
+                name: bool(util.find_spec(name)) for name in ("pocketsphinx", "vosk")
+            },
             rig_profiles=["tall", "field"],
             intake=["VOX", "GLB"],
             legacy_files=len(package()),
             schema_read=[2],
             python=sys.version.split()[0],
-            modules={name: bool(util.find_spec(name)) for name in ("numpy", "scipy", "PIL")},
+            modules={
+                name: bool(util.find_spec(name)) for name in ("numpy", "scipy", "PIL")
+            },
             tools={
                 name: bool(shutil.which(name))
                 for name in ("g++", "clang++", "ffmpeg", "ffprobe", "blender")
@@ -160,6 +170,8 @@ if __name__ == "__main__":
     try:
         response.update(ok=True, result=run(sys.argv[1:]))
     except Exception as exc:
-        response.update(ok=False, error=dict(kind=type(exc).__name__, message=str(exc)[:500]))
+        response.update(
+            ok=False, error=dict(kind=type(exc).__name__, message=str(exc)[:500])
+        )
     print(json.dumps(response, separators=(",", ":"), allow_nan=False))
     sys.exit(0 if response["ok"] else 1)

@@ -1,0 +1,6 @@
+@platform Uma
+Uma/step: Who's out there?
+@vault Uma Teo
+Teo: It's me.
+@garden Uma Teo
+Narrator: The door had vanished.

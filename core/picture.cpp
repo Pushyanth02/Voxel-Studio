@@ -76,6 +76,41 @@ inline float visibility(V p,V n,float nd) {
 // Seamless studio cyclorama. Project each shoe onto the floor for contact shade.
 vector<V> shoes;
 bool studio=false;
+struct Grade {
+  float exposure=1, intensity=1, key=1, fill=1, rim=1, lamps=1, emission=1;
+  float bloomGain=.33f, threshold=1, radius=1;
+  bool story=false;
+};
+Grade grade;
+Grade readGrade() {
+  auto param=[](float lo,float hi){
+    float v=number();
+    if(!isfinite(v)||v<lo||v>hi) throw runtime_error("invalid grade");
+    return v;
+  };
+  Grade g;
+  g.story=true;
+  // The legacy shader stores square-root encoded radiance.
+  g.exposure=exp2f(.5f*param(-3,3));
+  g.intensity=param(0,3);
+  g.key=param(0,3); g.fill=param(0,3); g.rim=param(0,3);
+  g.lamps=param(0,3); g.emission=param(0,3);
+  g.bloomGain=param(0,1.5f); g.threshold=255.f*param(.25f,2);
+  g.radius=param(.25f,3);
+  return g;
+}
+inline float brightPass(V c, float glow) {
+  // A soft shoulder avoids hard on/off halos as an actor crosses a light.
+  float luminance=c.dot(V{.2126f,.7152f,.0722f});
+  // Emissive geometry can seed a halo even when its hue is saturated.
+  // Keep the threshold continuous and respect the artist's cut-off.
+  float emitting=sat(glow*grade.emission*1.35f);
+  float threshold=grade.threshold*(1.f-.47f*emitting);
+  float knee=threshold*.18f;
+  float above=luminance-threshold;
+  float u=clamp(above+knee,0.f,2*knee);
+  return (1.f+emitting)*max(above,u*u/(4*knee))/max(1.f,luminance);
+}
 inline V backdrop(int x, int y, V ray) {
   float u=float(x)/ww-.50f,v=float(y)/hh;
   float glow=sat(1-2.7f*abs(v-.48f))*(1-.65f*u*u);
@@ -118,7 +153,7 @@ inline V shade(int x,int y,int i,V ray) {
     fall*=fall;
     float l=d.dot(n)/sqrtf(dist+.001f);
     light=light+lamp.c*(fall*(.14f+.87f*max(0.f,l)));
-    spec+=fall*.08f;
+    spec+=fall*.08f*grade.lamps;
   }
   // Continuous moonlight on the back-facing planes and brushed blade.
   float back=max(0.f,n.dot(V{.59f,.43f,-.68f}));
@@ -158,7 +193,11 @@ inline V shade(int x,int y,int i,V ray) {
     float wet=sat(.14f+.35f*rim+.04f*ripple);
     c=mix(c*.85f,reflected,wet);
   }
-  if(s.g>.01f) c=mix(c,s.base*(1+s.g*.52f),sat(s.g*1.8f));
+  if(grade.story) c=c*grade.intensity;
+  if(s.g>.01f) {
+    float g=s.g*grade.emission;
+    c=mix(c,s.base*(1+g*.52f),sat(g*1.8f));
+  }
   float haze=max(0.f,z-focus*.86f)*fograte;
   if(s.g>.2f) haze*=.65f;
   return mix(c,fog,haze/(1+haze));
@@ -177,7 +216,7 @@ void drawFrame() {
   buffers(width*aa,height*aa);
   setEnd=scenery.size();
   raster();
-  fill(bloom.begin(),bloom.end(),V{});
+  if(grade.bloomGain>0)fill(bloom.begin(),bloom.end(),V{});
   fill(defocus.begin(),defocus.end(),V{});
   bands(height,[&](int lo,int hi){
     for(int y=lo;y<hi;y++) {
@@ -197,16 +236,23 @@ void drawFrame() {
           for(int j=0;j<2;j++) for(int k=0;k<2;k++)
             c=c+shade(sx+k,sy+j,i+j*ww+k,ray+(cx*(k-.5f)+cy*(j-.5f))*(1/focal))*.25f;
         }
+        if(grade.story)c=c*grade.exposure;
         image[y*width+x]=c;
         auto& b=bloom[(y/4)*bw+x/4];
         defocus[(y/4)*bw+x/4]=defocus[(y/4)*bw+x/4]+c*(1.f/16);
-        b=b+c*(sat((max({c.x,c.y,c.z})-155.f)/165.f)/16.f);
+        if(grade.bloomGain>0){
+          float weight=grade.story?brightPass(c,depth[i]>0?surf[mat[i]].g:0):sat((max({c.x,c.y,c.z})-155.f)/165.f);
+          b=b+c*(weight/16.f);
+        }
       }
     }
   });
   if(focus<3) soft(defocus,1);
-  soft(bloom,max(1,height/110));
-  soft(bloom,max(1,height/150));
+  if(grade.bloomGain>0){
+    int edge=grade.story ? min(width,height) : height;
+    soft(bloom,max(1,int(edge*grade.radius/110)));
+    soft(bloom,max(1,int(edge*grade.radius/150)));
+  }
   const auto& lut=v33Lut();
   bands(height,[&](int lo,int hi){
     for(int y=lo;y<hi;y++) for(int x=0;x<width;x++){
@@ -218,7 +264,9 @@ void drawFrame() {
         float amount=iz>0 ? sat((1/iz-focus-.39f)*.53f) : 1.f;
         base=mix(base,sample(defocus,x,y),amount*.78f);
       }
-      V c=(base+sample(bloom,x,y)*.33f)*(1-.48f*(u*u+v*v));
+      V c=base;
+      if(grade.bloomGain>0)c=c+sample(bloom,x,y)*grade.bloomGain;
+      c=c*(1-.48f*(u*u+v*v));
       if(studio)c=base*(1-.13f*(u*u+v*v));
       auto film=[&](float a){ if(studio)return (unsigned char)clamp(a+.5f,0.f,255.f); return lut.aces[clamp(int(8*a),0,4095)]; };
       rgb[i*3]=film(c.x);rgb[i*3+1]=film(c.y);rgb[i*3+2]=film(c.z);
@@ -250,8 +298,14 @@ void render(int w,int h,int coverage) {
   batch();scenery.swap(objs);
   int tag;
   while(cin>>tag) {
-    if(tag!=-6) throw runtime_error("missing lights");
+    if(tag!=-6 && tag!=-7) throw runtime_error("missing lights");
+    grade=tag==-7?readGrade():Grade{};
     auto rig=readLighting();
+    if(grade.story) {
+      rig.key=rig.key*grade.key;
+      rig.fill=rig.fill*grade.fill;
+      rig.rim=rig.rim*grade.rim;
+    }
     int frame=code();
     age=number();
     int sceneId=code(); studio=sceneId==6;
@@ -262,7 +316,9 @@ void render(int w,int h,int coverage) {
     buffers(w*aa,h*aa);
     camera(from,to,height,bank);setbuild(5,&rig);
     fade=number();objs=scenery; lamps.clear();
-    batch();drawFrame();
+    batch();
+    if(grade.story) for(auto& lamp:lamps) lamp.c=lamp.c*grade.lamps;
+    drawFrame();
   }
   if(!cin.eof()) throw runtime_error("invalid stream");
 }

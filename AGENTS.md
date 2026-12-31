@@ -1,5 +1,7 @@
 # Voxel Studio v1 agent entry
 
+Phase 7 stories use python -S v1.py story library, then --store PATH story import PROJECT SOURCE and story plan PROJECT. Use a private persistent store. For existing projects, check story status first and pass the current --expect revision for edits, scout, render and result. See README.md for the schema. Use regular Python for frames. Inspect the scout sheet and metering before a full render. Repeat paused renders with the same view and sufficient budget. Use story export for portable sources.
+
 For Phase 6 use python -S v1.py --store PATH workspace status PROJECT and workspace plan PROJECT. See README.md for init and restore. Pass the current result.revision as --expect. Use regular Python for rendering. Repeat a paused render in the same persistent store with a sufficient frame budget. Read workspace result for verified outputs. Handoffs contain recordings and exclude caches and history.
 
 Use README.md and python v1.py doctor. Read stdout JSON and exit status. Check status before edits, supply the latest revision to freeze or rollback and export only to a fresh destination. The default state directory is private to this installation. The legacy subtree is a pinned 5.0 control. Keep assets, recordings, credentials, caches and approvals out of the distribution. Human approval remains required by the legacy release workflow.

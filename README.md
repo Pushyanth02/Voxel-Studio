@@ -1,6 +1,93 @@
-# Voxel Studio v1 · Phase 6
+# Voxel Studio v1 · Phase 7
 
-The workspace CLI puts the Phase 5.1 block rig, wardrobe, spoken performance and shot renderer under one local project revision. It currently stages the 12-second Night Shift pilot with guard and scout roles at 30 fps. The 5.0 installation and earlier commands remain available below.
+Use `story` to build original multi-shot films on the block rig. Each shot can have its own camera, cast, lights, props, caption and voice take. The Phase 6 `workspace` commands below continue to run the fixed pilot. Their original lighting, lip-sync and mix are preserved.
+
+## Quick start
+
+Extract into a fresh writable directory. Run from the directory containing v1.py. The command line returns one JSON object per call. Check the process exit code and `ok`, then read `result`. For planning and source management, Python 3.10+ and the standard library are sufficient. Use a persistent private store outside the installation.
+
+```sh
+python -S v1.py story library
+python -S v1.py story draft examples/short.txt --out ../short.json
+python -S v1.py --store ../jobs story import Short ../short.json
+python -S v1.py --store ../jobs story plan Short
+```
+
+For the next commands set REV to the full `result.revision` from import or status. This example uses a POSIX shell. For rendering use regular Python with NumPy, SciPy and Pillow, a C++20 compiler, FFmpeg with libx264, AAC and mov_text, and ffprobe. Check `python v1.py doctor` first. The native renderer compiles on first use. No GPU, account or online service is required at runtime.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+REV=$(python -S v1.py --store ../jobs story status Short | python -c 'import json,sys; print(json.load(sys.stdin)["result"]["revision"])')
+python v1.py --store ../jobs story scout Short --expect "$REV" --edge 540 --quality film --budget 3
+python v1.py --store ../jobs story render Short --expect "$REV" --budget 180
+python -S v1.py --store ../jobs story result Short --expect "$REV"
+```
+
+Use the same view for plan, render and result. Defaults are landscape, 270 and fast. Available aspects are landscape, square and portrait. Short edges are 270, 360, 540, 720 and 1080. Film uses four coverage samples per pixel. Set `--memory-mb` for a picture planning estimate. This does not enforce an OS limit or include every source document. Leave space for uncompressed audio, segment cache, temporary assembly and movies.
+
+## Lighting and bloom
+
+The platform starts with a cool night key and warm lanterns. The vault has amber shelves with cooler fill. The garden has a daylight key with softer emission. Lamps and gates illuminate nearby surfaces. A soft luminance threshold limits halos on saturated materials. Emissive objects such as lamps contribute more to bloom. Filtering runs on quarter-resolution buffers, using the shorter view dimension to scale the blur. Setting bloom to zero skips its filtering.
+
+Add a `lighting` object to a place or shot. A shot overrides individual fields of its place. Values can be constants or two endpoints. Ramps ease between the first and last frame of the shot, even across checkpoint boundaries. A single frame uses the first value. Run `story library` for names, ranges and presets. Omitted gains default to 1.
+
+```json
+{
+  "lighting": {
+    "exposure": [-0.25, -0.05],
+    "intensity": 0.95,
+    "lamps": 0.85,
+    "emission": 1.0,
+    "bloom": 0.28,
+    "threshold": 0.98,
+    "radius": 0.9
+  }
+}
+```
+
+| Control | Range | What it changes |
+|---|---|---|
+| exposure | −3 to +3 EV | Entire view before bloom and tone mapping |
+| intensity | 0–3 | Combined surface lighting before reflections, self-emission and haze |
+| key, fill, rim | 0–3 each | Directional light, ambient light with bounce, and edge highlights |
+| lamps | 0–3 | Nearby light cast by the practical sources |
+| emission | 0–3 | Self-light of luminous surfaces |
+| bloom | 0–1.5 | Strength of the halo |
+| threshold | 0.25–2 | Higher values restrict bloom to brighter sources |
+| radius | 0.25–3 | Relative spread of the halo |
+
+Use `story scout` for one midpoint per shot, up to 48 shots. The budget must cover all uncached stills. Read `sheet` and `metering` in shot order. Luma percentiles use 8-bit values. Bright and shadow fractions count luma ≥235 and ≤12. Near-peak measures any channel ≥245. Review flags indicate more than 8% bright pixels, more than 40% deep shadows, or a 5th–95th percentile span below 48. These are inspection prompts. Review the entire film for fades, movement, continuity and framing.
+
+## Write a story
+
+In plain text use `@platform Uma Teo` to set the location and visible actors. Each following `Uma/step: Dialogue` or `Narrator: Caption` creates one cut. Names persist across cuts. Lines beginning with # are ignored. Use the generated JSON for precise blocking, duration, sound and lighting. Drafting creates captions and silent audio. It does not call a speech generator.
+
+- A `voxel.story/1` document has `cast`, `places`, `shots` and optional `models`. IDs use an ASCII letter followed by up to 63 letters, digits, underscores or hyphens. Frame rate is 30. The compiler accepts 1–512 shots, 1–1,800 frames each, up to 54,000 frames total. Long-form limits are validation ceilings.
+- Each cast entry needs `look`, a built-in name or a wardrobe object with base and colors. Optional `profile` is tall or field. Uniform `scale` ranges from 0.7 to 1.3. Use `gear` with coat, pack, scarf, cap and goggles. To mount a baked model use `"attach":{"id":"key","socket":"right","scale":0.84}`. Sockets are left, right, back and head. Check combinations and grip clearance visually.
+- Each place names a `set` from platform, vault or garden. Add reusable `props` here and shot-specific props in a shot. Example prop entry is `{"id":"lamp","x":-2,"z":-1.3}`. Use metres, Y up, +Z forward, radians for yaw. Optional scale defaults to 1. Prop count, geometry and placement limits are checked on import.
+- Each shot needs a unique `id`, `place`, `frames` and `actors`. Actors are an ordered list of up to six entries such as `{"id":"Uma","motion":"turn"}`. Omit x, z and yaw for automatic placement. Choose idle, step, turn, reaction, block or sit. A step walks forward. Stage a bench for sit if needed. Scenes are independent cuts. Use the earlier fight workflow for the choreographed duel.
+- Camera choices are wide, orbit, medium and close. Close and medium follow `focus`, then `speaker`, then the first actor. Set a visible speaker for on-screen speech. Omit speaker for narration. Use a single line of printable `text` up to 480 characters as an optional subtitle.
+- Optional `take` is one mono PCM16 48 kHz WAV per shot. Place files beside story.json. An optional `offset` delays speech and caption by that many frames. A take must fit its shot. Motion uses a smoothed voice amplitude envelope for mouth opening. The story output has a dry AAC track and optional selectable subtitles. It does not add a score or infer phonemes.
+- Asset filenames use one portable ID with a .json or .wav suffix. The script limit is 2 MiB, each prop is at most 1 MiB and the referenced assets total at most 128 MiB.
+
+## Bake assets
+
+The example key and prism are original CC0 assets supplied with intake policies. Run intake on a new destination. Obtain LOCK from the returned `lock_sha256`.
+
+```sh
+python -S v1.py intake examples/props/key.vox --policy examples/props/key.policy.json --out ../key-lock
+python -S v1.py story bake ../key-lock --expect "$LOCK" --out ../key.json
+```
+
+Use the prism.glb and prism.policy.json pair the same way with a different destination and lock. Run GLB bake with regular Python and optionally `--resolution 18` for the longest dimension (4–48). In story.json add `"models":{"key":"key.json"}` and reference the key by ID. VOX baking merges same-color opaque cells from one flattened volume. GLB baking approximates the surface of a static opaque triangle mesh with flat base colors. Node transforms, indices and unit scale are applied. Textures, skinned meshes, animation, extensions and morph targets require separate conversion. The output is limited to 4,096 cuboids per model. Preserve original assets and permission records. Check rights before distributing derivatives.
+
+## Revision and render loop
+
+1. Import a new story without `--expect`. Subsequent imports require the current revision. To edit an installed story run `story export Short --out ../edit --expect "$REV"` under the same store. Edit the exported copy and run `story import Short ../edit/story.json --expect "$REV"`. Read the new revision. A stale write fails. Review status before retrying.
+2. Plan the desired view. `pending_by_shot` contains local start-inclusive, end-exclusive ranges. Earlier edits can shift cuts without changing their pixels. Repeated identical shots share encoded segments. Planning uses the last known runtime signature. Rendering checks the installed runtime again.
+3. Render up to the requested number of new frames. Default budget is 30. A paused result reports `next_budget`. Repeat in the same store after a pause or interruption. Each part spans at most 30 frames within a shot. Hash-verified parts survive restarts. A changed shot rebuilds its own parts. A recurring cast or set change affects all shots using it.
+4. A published result returns `movie`, `sha256` and `receipt`. An existing published view supports standard-library verification with `story result` or `story render --budget 0`. Assembly after a caption-only edit still needs the media tools. Release review is manual.
+5. Use `story rollback Short --expect "$REV"` to record the parent content in a new revision. Specify `--target` for an older local revision. For a different workspace, transfer just the exported folder and import there. Review recordings, model data and rights metadata before sharing. Export excludes cache, movies, prior revisions and unreferenced neighboring files. Keep the store private. Project locks coordinate local agents and do not isolate untrusted users.
 
 ## Phase 6 · Move a project between agents
 
