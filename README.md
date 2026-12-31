@@ -1,6 +1,36 @@
-# Voxel Studio v1 · Phase 8.1
+# Voxel Studio v1 · Phase 8
 
-This first Phase 8 build adds joint-driven gestures, mutual gaze, a follow camera and timed mouth shapes to the Phase 7 story workflow. The light presets, animated exposure, bloom and renderer are unchanged. The Lumen example uses the same 450 frames and four original recordings as the Phase 7 example.
+The Phase 8 workspace includes Passage, a seven-shot example with a tracking shot, a staged duel, an exchange in a library and a sunrise. Begin with START.md in the workspace ZIP. The smaller engine ZIP contains source, tests and examples. Both use the same v1 CLI. The doctor identifies this release as M8.5.
+
+## Direct a paired exchange
+
+Use the following shot in a story that declares the station place, Orin with the tall profile and Lea with the field profile. Each actor has scale 1.
+
+```json
+{
+  "id":"duel", "place":"station", "frames":156, "camera":"orbit",
+  "actors":[{"id":"Orin"},{"id":"Lea"}],
+  "duel":[{"frame":23,"move":"high"},{"frame":74,"move":"low"},{"frame":125,"move":"cross"}],
+  "visibility":"auto",
+  "lighting":{"sun_angle":[-19,24],"volume":[0.12,0.24],"shadow_strength":[0.81,1.17],"bloom":[0.39,0.56],"intensity":[0.91,1.03]}
+}
+```
+
+- Choose wide or orbit. The solver controls both actors’ positions, poses, grips and swords. Use only the two IDs in this order. Hand attachments disappear for this shot. Wardrobe, back and head accessories persist.
+- Schedule 1–24 contacts from local frame 20 through the shot length minus 31. Space them at least 51 frames apart. The moves are high, low and cross. Each strike has an approach, a three-frame bind, sparks, camera vibration, recoil, a swish and an impact sound. Use the plan’s `impacts` list to locate events.
+- These are staged blade exchanges. Check prop clearance and the cut to the next shot. The solver does not avoid arbitrary set geometry or create new fight styles.
+
+## Keep faces visible
+
+Use `visibility` on shots with actors. The default `off` preserves the authored camera. Choose `check` for measurement or `auto` to search nine combinations of angle and height, including the original view. The engine minimizes misses and uses one correction throughout the shot. It samples endpoints, quarter points and scheduled contacts. A clear baseline skips the search.
+
+Each sample checks the eyes and mouth against the frame margin, other actors and set boxes. Wide and orbit include all actors. A closer or follow shot checks its focus. The actor’s own body, accessories and particles are excluded. Check `metering[].visibility` for frame numbers, probe counts, misses, yaw in degrees and lift in metres. A `face_visibility` review flag means some probes remain blocked or outside the margin. Inspect intervening frames, head orientation and self-occlusion manually.
+
+## Iterate cheaply
+
+Run a scout with a positive budget covering all new, distinct stills. A verified tile survives shot reordering, caption changes and edits to unrelated shots in the same project. A new view, engine build or runtime can invalidate tiles. Cached tiles and sheets stay under the private store.
+
+For an existing sheet run `python -S v1.py --store ../jobs story scout Passage --expect "$REV" --edge 540 --quality film --budget 0`. This verifies the sheet bytes and stored metadata against the current shot inputs, engine and last recorded runtime. It skips the installed runtime check and returns `runtime_rechecked=false`. If no valid sheet exists, use regular Python and a positive budget. The engine can rebuild a missing sheet from valid tiles.
 
 ## Direct a performance
 
@@ -36,7 +66,7 @@ python -S v1.py --store ../jobs story plan Performance
 
 The aligner writes a portable copy with sample-indexed word and phone timing files. It skips narration. Each timing binds to the speaker ID, transcript, audio hash and sample count. The story plan reports `lip_sync` by shot. Timed lines drive jaw, rounding, teeth and cheek controls, including closures on P, B and M. Untimed lines retain the Phase 7 amplitude fallback. Alignment estimates timing against a supplied transcript. It does not certify that the actor spoke the correct line.
 
-For caption-only changes edit `text` and keep `spoken` and the timing file. For a new take or speaker update the transcript and remove just that shot's `timing` field before running align again. Valid existing files are reused. Reuse, import, plan and export work with Python -S. The bundled Lumen project is already aligned. Keep the files together. Inspect voice consent and distribution rights before sharing.
+For caption-only changes edit `text` and keep `spoken` and the timing file. For a new take or speaker update the transcript and remove just that shot's `timing` field before running align again. Valid existing files are reused. Reuse, import, plan and export work with Python -S. The workspace’s Passage project is already aligned. Keep the files together. Inspect voice consent and distribution rights before sharing.
 
 ## Phase 7 · Story foundation
 
@@ -88,13 +118,18 @@ Add a `lighting` object to a place or shot. A shot overrides individual fields o
 | Control | Range | What it changes |
 |---|---|---|
 | exposure | −3 to +3 EV | Entire view before bloom and tone mapping |
-| intensity | 0–3 | Combined surface lighting before reflections, self-emission and haze |
+| intensity | 0–3 | Surface light and atmospheric scattering, excluding self-emission and background haze |
 | key, fill, rim | 0–3 each | Directional light, ambient light with bounce, and edge highlights |
 | lamps | 0–3 | Nearby light cast by the practical sources |
 | emission | 0–3 | Self-light of luminous surfaces |
 | bloom | 0–1.5 | Strength of the halo |
 | threshold | 0.25–2 | Higher values restrict bloom to brighter sources |
 | radius | 0.25–3 | Relative spread of the halo |
+| volume | 0–1 | Scattered directional and lamp light in air, default 0 |
+| sun_angle | −75 to +75 degrees | Horizontal rotation relative to the set’s key direction, default 0 |
+| shadow_strength | 0–1.25 | Directional shadow attenuation, default 1 |
+
+Volume uses twelve samples per ray at quarter width and height. Integration stops at visible geometry or 13 metres of view depth. Directional light uses the current shadow map. Local lamps use distance falloff without dedicated shadow maps. Some light may bleed near sharp depth changes. For readable faces, start near 0.2 and check exposure before raising bloom. With volume at zero the worker skips the integration. Sun rotation moves the surface shadows and the shafts together. These three controls also accept eased endpoint pairs.
 
 Use `story scout` for one midpoint per shot, up to 48 shots. The budget must cover all uncached stills. Read `sheet` and `metering` in shot order. Luma percentiles use 8-bit values. Bright and shadow fractions count luma ≥235 and ≤12. Near-peak measures any channel ≥245. Review flags indicate more than 8% bright pixels, more than 40% deep shadows, or a 5th–95th percentile span below 48. These are inspection prompts. Review the entire film for fades, movement, continuity and framing.
 
@@ -105,9 +140,9 @@ In plain text use `@platform Uma Teo` to set the location and visible actors. Ea
 - A `voxel.story/1` document has `cast`, `places`, `shots` and optional `models`. IDs use an ASCII letter followed by up to 63 letters, digits, underscores or hyphens. Frame rate is 30. The compiler accepts 1–512 shots, 1–1,800 frames each, up to 54,000 frames total. Long-form limits are validation ceilings.
 - Each cast entry needs `look`, a built-in name or a wardrobe object with base and colors. Optional `profile` is tall or field. Uniform `scale` ranges from 0.7 to 1.3. Use `gear` with coat, pack, scarf, cap and goggles. To mount a baked model use `"attach":{"id":"key","socket":"right","scale":0.84}`. Sockets are left, right, back and head. Check combinations and grip clearance visually.
 - Each place names a `set` from platform, vault or garden. Add reusable `props` here and shot-specific props in a shot. Example prop entry is `{"id":"lamp","x":-2,"z":-1.3}`. Use metres, Y up, +Z forward, radians for yaw. Optional scale defaults to 1. Prop count, geometry and placement limits are checked on import.
-- Each shot needs a unique `id`, `place`, `frames` and `actors`. Actors are an ordered list of up to six entries such as `{"id":"Uma","motion":"turn"}`. Omit x, z and yaw for automatic placement. Choose idle, step, turn, reaction, block or sit. A step walks forward. Stage a bench for sit if needed. Scenes are independent cuts. Use the earlier fight workflow for the choreographed duel.
+- Each shot needs a unique `id`, `place`, `frames` and `actors`. Actors are an ordered list of up to six entries such as `{"id":"Uma","motion":"turn"}`. Omit x, z and yaw for automatic placement. Choose idle, step, turn, reaction, block or sit. A step walks forward. Stage a bench for sit if needed. Scenes are independent cuts. For paired combat, use the duel format above.
 - Camera choices are wide, orbit, medium, close and follow. Close and medium follow `focus`, then `speaker`, then the first actor. Set a visible speaker for on-screen speech. Omit speaker for narration. Use a single line of printable `text` up to 480 characters as an optional subtitle.
-- Optional `take` is one mono PCM16 48 kHz WAV per shot. Place files beside story.json. An optional `offset` delays speech and caption by that many frames. A take must fit its shot. Without timing data, motion uses a smoothed voice amplitude envelope for mouth opening. The story output has a dry AAC track and optional selectable subtitles. The render command does not add a score or run the optional aligner.
+- Optional `take` is one mono PCM16 48 kHz WAV per shot. Place files beside story.json. An optional `offset` delays speech and caption by that many frames. A take must fit its shot. Without timing data, motion uses a smoothed voice amplitude envelope for mouth opening. The story output has an AAC track with optional duel effects and optional selectable subtitles. The render command does not add a score or run the optional aligner.
 - Asset filenames use one portable ID with a .json or .wav suffix. The script limit is 2 MiB, each prop is at most 1 MiB and the referenced assets total at most 128 MiB.
 
 ## Bake assets

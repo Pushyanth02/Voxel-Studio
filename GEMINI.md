@@ -1,6 +1,8 @@
 # Voxel Studio v1 agent entry
 
-Phase 8.1 adds actor gesture, hand, look_at and camera follow. Run story align SOURCE --out FOLDER for new recorded English lines. Reuse existing timing files. Read result.lip_sync in story plan. The Lumen example needs no aligner. See README.md for limitations.
+Phase 8 ships as M8.5. In the workspace ZIP start with START.md and example.json. Passage includes seven shots, 606 frames, four takes and precomputed timing. Use story library to list duel moves, visibility modes and light ranges. Use visibility check or auto to inspect sampled faces. Audit metering, review and visibility in each scout. Positive budgets reuse verified tiles. For an existing sheet use python -S and story scout with the same view, --expect revision and --budget 0. This skips runtime revalidation. Keep the store between calls.
+
+Phase 8.1 adds actor gesture, hand, look_at and camera follow. Run story align SOURCE --out FOLDER for new recorded English lines. Reuse existing timing files. Read result.lip_sync in story plan. The Passage example needs no aligner. See README.md for limitations.
 
 Stories use python -S v1.py story library, then --store PATH story import PROJECT SOURCE and story plan PROJECT. Use a private persistent store. For existing projects, check story status first and pass the current --expect revision for edits, scout, render and result. See README.md for the schema. Use regular Python for frames. Inspect the scout sheet and metering before a full render. Repeat paused renders with the same view and sufficient budget. Use story export for portable sources.
 
