@@ -1,0 +1,6 @@
+# The legacy manifest hashes the original bytes on every host.
+/legacy/** -text
+*.glb binary
+*.vox binary
+*.wav binary
+*.gif binary

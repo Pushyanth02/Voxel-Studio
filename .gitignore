@@ -6,3 +6,12 @@ __pycache__/
 /work/
 .ruff_cache/
 .pytest_cache/
+.venv/
+.env
+.env.*
+*.pem
+*.key
+/jobs/
+/dist/
+.stories/
+.projects/
