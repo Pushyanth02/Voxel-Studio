@@ -1,0 +1,20 @@
+{
+  "author": "JoshMckay",
+  "source": "https://opengameart.org/content/voxel-character-models-vox",
+  "sha256": "7a35c27f6ea5aa3d336b22524ee6be1cc63c9fd29640b94245be1dc58979f769",
+  "title": "chr_peasant_girl_orangehair.vox",
+  "license": "CC-BY-4.0",
+  "up": "Z",
+  "metres_per_unit": 0.05,
+  "local_use": true,
+  "evidence": "https://opengameart.org/content/voxel-character-models-vox",
+  "require": {
+    "route": "static-vox",
+    "opaque_cells": 473,
+    "grid": [
+      32,
+      32,
+      32
+    ]
+  }
+}

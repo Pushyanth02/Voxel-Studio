@@ -1,0 +1,14 @@
+build/
+cache/
+output/
+versions/
+history.sqlite*
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+projects/*/generated/
+projects/*/takes/
+.env
+bundles/
+checkpoints/

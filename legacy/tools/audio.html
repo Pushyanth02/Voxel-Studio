@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listening room · Voxel Studio</title>
+<style>
+:root{color-scheme:dark;--sea:#89e4d0;--ink:#111820;--muted:#acbbc6;--rule:#33424e}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px clamp(14px,4vw,54px) 70px;max-width:1130px;background:#0d141c;color:#f5f2ec;font:16px/1.45 system-ui}
+header,nav,.row,.flex{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.flex{justify-content:space-between}
+header{padding-bottom:17px;border-bottom:1px solid var(--rule)}
+b{letter-spacing:.08em;font-size:14px}
+i{display:inline-block;width:12px;height:12px;background:var(--sea);box-shadow:5px -5px #daf5ed;margin-right:13px}
+h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;margin:26px 0 2px}
+p{color:var(--muted);margin:5px 0 12px}
+a{color:var(--sea);font-size:14px}
+button{cursor:pointer;background:#1a2633;border:1px solid #425160;border-radius:7px;color:inherit;padding:10px 15px;font:600 14px system-ui}
+button:hover,button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:var(--ink)}
+audio{display:block;width:100%;height:44px;margin:16px 0}
+nav{margin-top:20px}
+#track{height:70px;position:relative;border-top:1px solid var(--rule);background:repeating-linear-gradient(90deg,#101923 0 9.9%,#223040 9.9% 10%);margin:25px 0 5px}
+#track button{position:absolute;height:40px;top:14px;background:#2a605e;border-color:#4e948e;padding:0;overflow:hidden;white-space:nowrap}
+#track button:hover{background:var(--sea)}
+#head{width:2px;background:#ffc07d;height:100%;position:absolute;pointer-events:none}
+.row{border-top:1px solid var(--rule);padding:20px 0;align-items:flex-start}
+.copy{flex:1 1 300px;min-width:0;overflow-wrap:anywhere}
+strong{display:block;font-size:20px;font-weight:550}
+small{font:600 13px/1.6 system-ui;color:var(--sea)}
+.bad{color:#ffb589}
+.detail{min-width:155px;color:var(--muted);font:14px/1.65 ui-monospace,monospace}
+#issues{color:#ffb589;overflow-wrap:anywhere}
+@media(max-width:580px){.copy{flex-basis:65%}.detail{margin-left:auto}button{padding:9px}}
+</style>
+<header><b><i></i>VOXEL STUDIO &nbsp; 5.0</b><div class="flex"><a href="dialogue.srt" download>Captions ↓</a><a href="manifest.json" download>Manifest ↓</a></div></header>
+<h1>Listening room</h1><p id="summary"></p>
+<nav id="switch"></nav>
+<div id="track"></div>
+<audio id="player" controls preload="metadata" src="mix.wav"></audio>
+<div class="flex"><p>Choose a track to hear the same moment in isolation.</p><a id="download" href="mix.wav" download>Save WAV ↓</a></div>
+<p id="issues"></p><main></main>
+<script>
+const data=__REPORT__,by=id=>document.getElementById(id),p=by('player'),buttons=[]
+let stop=null,duration=0
+function node(parent,tag,text,cls){
+ const el=document.createElement(tag);el.textContent=text
+ if(cls)el.className=cls
+ parent.append(el);return el
+}
+by('summary').textContent=data.checked+' scheduled lines · '+data.timed+' with word timing · 48 kHz stereo premix'
+by('issues').textContent=data.issues.map(x=>x.line+' / '+x.code).join(' • ')
+for(const [file,title] of [['mix','Full mix'],['dialogue','Dialogue'],['effects','Effects'],['music','Music']]){
+ const b=node(by('switch'),'button',title);buttons.push(b)
+ b.setAttribute('aria-pressed',file==='mix')
+ b.onclick=()=>{
+  const time=p.currentTime,resume=!p.paused
+  p.pause();p.onloadedmetadata=()=>{p.currentTime=time;if(resume)p.play()}
+  p.src=by('download').href=file+'.wav'
+  for(const t of buttons)t.setAttribute('aria-pressed',t===b)
+ }
+}
+const track=by('track'),markers=[]
+for(const c of data.lines){
+ const a=c.start/data.sample_rate,b=c.end/data.sample_rate
+ const row=node(document.querySelector('main'),'article','','row')
+ const play=node(row,'button','▶ '+a.toFixed(2)+'s')
+ const copy=node(row,'div','','copy')
+ node(copy,'small',c.actor.toUpperCase()+(c.offscreen?'  /  OFFSCREEN':'')+'  ·  TAKE '+c.take)
+ node(copy,'strong',c.words)
+ node(copy,'p',[c.direction,c.performance.note].filter(Boolean).join(' '))
+ const info=node(row,'div','','detail')
+ node(info,'div',c.margin_db.toFixed(1)+' dB margin')
+ node(info,'div',c.timed?'Word timing':'Estimated timing')
+ node(info,'small',c.codes.join(' / ')||'Signal present',c.codes.length?'bad':'')
+ const region=node(track,'button',c.actor)
+ region.title=c.words;markers.push({a,b,region})
+ play.onclick=region.onclick=()=>{stop=b;p.currentTime=a;p.play()}
+}
+const head=node(track,'div','');head.id='head'
+p.addEventListener('loadedmetadata',()=>{
+ duration=p.duration
+ for(const {a,b,region} of markers){region.style.left=100*a/duration+'%';region.style.width=100*(b-a)/duration+'%'}
+})
+p.ontimeupdate=()=>{head.style.left=100*p.currentTime/duration+'%';if(stop!==null&&p.currentTime>=stop){p.pause();stop=null}}
+</script></html>

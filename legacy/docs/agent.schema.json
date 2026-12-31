@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Voxel Studio agent command response",
+  "type": "object",
+  "required": [
+    "schema",
+    "studio",
+    "ok",
+    "state",
+    "artifacts",
+    "issues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "voxel.agent.v1"
+    },
+    "studio": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "ready",
+        "missing_dependencies",
+        "inspected",
+        "stale_source",
+        "error",
+        "render_needed",
+        "awaiting_review",
+        "delivered",
+        "findings",
+        "checked"
+      ]
+    },
+    "action": {
+      "enum": [
+        "doctor",
+        "inspect",
+        "init",
+        "status",
+        "validate",
+        "plan",
+        "scout",
+        "compare",
+        "audio",
+        "draft",
+        "cache",
+        "run",
+        "produce",
+        "board",
+        "apply",
+        "checkpoint",
+        "rollback",
+        "checkpoints"
+      ]
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result": {
+      "type": "object"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "error": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_action": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

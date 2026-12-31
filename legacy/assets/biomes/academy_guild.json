@@ -1,0 +1,19 @@
+{
+  "heroCenter": [0.0, 0.0],
+  "heroClearRadius": 2.0,
+  "cameraCorridorRadius": 0.75,
+  "desaturate": 0.20,
+  "anchors": [
+    {"kind": "weapon_rack", "pos": [-3.8, 0.0, -3.6], "yaw": 0.0, "scale": 1.0},
+    {"kind": "weapon_rack", "pos": [3.8, 0.0, -3.6], "yaw": 0.0, "scale": 1.0},
+    {"kind": "banner_tall", "pos": [-4.1, 0.4, -1.4], "yaw": 1.57, "scale": 1.0},
+    {"kind": "banner_tall", "pos": [4.1, 0.4, -1.4], "yaw": -1.57, "scale": 1.0},
+    {"kind": "bench", "pos": [-3.5, 0.0, 1.4], "yaw": 1.57, "scale": 0.95},
+    {"kind": "bench", "pos": [3.5, 0.0, 1.4], "yaw": -1.57, "scale": 0.95},
+    {"kind": "bookshelf", "pos": [-3.9, 0.0, -2.4], "yaw": 1.57, "scale": 0.92}
+  ],
+  "scatter": [
+    {"kind": "crate", "count": 3, "x": [-4.0, 4.0], "z": [-3.9, -2.8], "minSep": 1.1, "scale": [0.75, 0.95]},
+    {"kind": "barrel", "count": 3, "x": [-4.0, 4.0], "z": [-3.9, -2.6], "minSep": 1.1, "scale": [0.75, 0.92]}
+  ]
+}

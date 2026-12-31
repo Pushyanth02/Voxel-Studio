@@ -1,0 +1,29 @@
+{
+  "author": "Kay Lousberg",
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb",
+  "sha256": "60428e3abc09ba83e595d256e3af8c5c976b46cdae599f0802fc82b4a3445168",
+  "title": "KayKit Adventurers 1.0 Knight",
+  "license": "CC0-1.0",
+  "up": "Y",
+  "metres_per_unit": 1,
+  "local_use": true,
+  "evidence": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb",
+  "require": {
+    "route": "skinned",
+    "joints": 41,
+    "actions": 76,
+    "meshes": 15,
+    "skins": 1,
+    "textures": 1,
+    "sockets": [
+      "handslot.l",
+      "handslot.r"
+    ],
+    "clip_names": [
+      "1H_Melee_Attack_Chop",
+      "Block",
+      "Block_Hit",
+      "2H_Melee_Attack_Spin"
+    ]
+  }
+}

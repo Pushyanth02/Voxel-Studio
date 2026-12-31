@@ -1,0 +1,16 @@
+{
+  "heroCenter": [0.0, 0.0],
+  "heroClearRadius": 2.1,
+  "cameraCorridorRadius": 0.78,
+  "desaturate": 0.22,
+  "anchors": [
+    {"kind": "bookshelf", "pos": [-3.6, 0.0, -3.7], "yaw": 0.0, "scale": 0.95},
+    {"kind": "barrel", "pos": [3.5, 0.0, -3.5], "yaw": 0.2, "scale": 0.90},
+    {"kind": "crate", "pos": [3.4, 0.0, -2.7], "yaw": 0.15, "scale": 0.85},
+    {"kind": "lantern_post", "pos": [-3.8, 0.0, -1.8], "yaw": 1.57, "scale": 0.85}
+  ],
+  "scatter": [
+    {"kind": "pine_tree", "count": 6, "x": [-9.0, 9.0], "z": [-11.0, -6.0], "minSep": 1.8, "scale": [0.95, 1.30]},
+    {"kind": "barrel", "count": 4, "x": [-4.0, 4.0], "z": [-4.0, -2.4], "minSep": 1.0, "scale": [0.75, 0.95]}
+  ]
+}

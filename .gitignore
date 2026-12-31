@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.v1-state/
+*.zip
+
+/work/
+.ruff_cache/
+.pytest_cache/

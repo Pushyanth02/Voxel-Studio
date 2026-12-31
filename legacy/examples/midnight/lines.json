@@ -1,0 +1,38 @@
+[
+  [
+    "opening",
+    "narrator",
+    "rms",
+    1,
+    1.03,
+    "It was almost midnight.",
+    "Quiet and matter-of-fact."
+  ],
+  [
+    "question",
+    "reader",
+    "slt",
+    1,
+    0.97,
+    "Can you hear me?",
+    "A little worried."
+  ],
+  [
+    "answer",
+    "caller",
+    "rms",
+    1,
+    1.1,
+    "I can hear you.",
+    "Reassure her through the receiver."
+  ],
+  [
+    "promise",
+    "reader",
+    "slt",
+    1,
+    0.97,
+    "Wait for me. I'm coming home.",
+    "Relief, then resolve."
+  ]
+]

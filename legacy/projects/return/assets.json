@@ -1,0 +1,56 @@
+{
+  "templates": {
+    "parcel": {
+      "params": {
+        "paper": "#169896",
+        "tie": "#ffcf53",
+        "depth": 6
+      },
+      "recipe": {
+        "children": [
+          {
+            "op": "box",
+            "size": [12,7,"$depth"],
+            "color": "$paper"
+          },
+          {
+            "op": "box",
+            "at": [5,0,0],
+            "size": [2,7,"$depth"],
+            "color": "$tie"
+          },
+          {
+            "op": "box",
+            "at": [0,3,0],
+            "size": [12,1,"$depth"],
+            "color": "$tie"
+          }
+        ]
+      }
+    }
+  },
+  "models": {
+    "gift": {
+      "template": "parcel",
+      "unit": 0.032,
+      "pivot": [6,6,1],
+      "params": {
+        "depth": 4,
+        "paper": "#c32962"
+      }
+    },
+    "mint": {
+      "template": "parcel",
+      "unit": 0.058
+    },
+    "navy": {
+      "template": "parcel",
+      "unit": 0.048,
+      "params": {
+        "paper": "#404493",
+        "tie": "#f2925d",
+        "depth": 10
+      }
+    }
+  }
+}

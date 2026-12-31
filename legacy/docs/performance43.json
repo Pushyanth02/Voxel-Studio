@@ -1,0 +1,261 @@
+{
+  "baseline": {
+    "worker": "729f64251d43263b8cf30f1d1c2eb68fad1277cd7d4265b7151c66563aa7fb1a",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "native_720p_release": {
+      "seconds": [
+        7.3238,
+        7.72519,
+        6.02582
+      ],
+      "median": 7.3238
+    },
+    "rgb_sha256": "25766277a6938b880dbe1d67ea400ea27ad3c0fcb97a32ba893c75f48451f48a",
+    "audit_10_pairs": {
+      "seconds": [
+        0.03583,
+        0.02714,
+        0.03288
+      ],
+      "median": 0.03288
+    },
+    "metrics": [
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.097,
+        "mean_edge": 4.65
+      },
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.098,
+        "mean_edge": 2.94
+      },
+      0
+    ],
+    "plan_cold": {
+      "seconds": [
+        0.21826
+      ],
+      "median": 0.21826
+    },
+    "plan_warm": {
+      "seconds": [
+        0.23107,
+        0.18657,
+        0.14757
+      ],
+      "median": 0.18657
+    },
+    "render_cold": {
+      "seconds": [
+        3.18853
+      ],
+      "median": 3.18853
+    },
+    "render_warm": {
+      "seconds": [
+        0.20516,
+        0.14595,
+        0.28766
+      ],
+      "median": 0.20516
+    },
+    "clips": [
+      "f4ee9eaf0810ae983e7bdf2c5b652446c31a59c7230afdae6b4cd932197b2132",
+      "eb74c03285a9dc7628dd34c285fd5ac0573a2050b47c9035d29a2aadf434b925",
+      "e9176239da035fa29d3085580d95b6be63c91fad3d3c6e9295db6e2c92e368a0"
+    ]
+  },
+  "early": {
+    "worker": "c2e1d3e2e26118b76d7d75bb88a4ec11577d86f0255ac71610746ec167369ba3",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "native_720p_release": {
+      "seconds": [
+        10.40393,
+        9.51054,
+        8.83743
+      ],
+      "median": 9.51054
+    },
+    "rgb_sha256": "25766277a6938b880dbe1d67ea400ea27ad3c0fcb97a32ba893c75f48451f48a",
+    "audit_10_pairs": {
+      "seconds": [
+        0.04449,
+        0.03626,
+        0.03723
+      ],
+      "median": 0.03723
+    },
+    "metrics": [
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.097,
+        "mean_edge": 4.65
+      },
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.098,
+        "mean_edge": 2.94
+      },
+      0
+    ],
+    "plan_cold": {
+      "seconds": [
+        0.33091
+      ],
+      "median": 0.33091
+    },
+    "plan_warm": {
+      "seconds": [
+        0.22674,
+        0.1876,
+        0.16487
+      ],
+      "median": 0.1876
+    },
+    "render_cold": {
+      "seconds": [
+        2.79354
+      ],
+      "median": 2.79354
+    },
+    "render_warm": {
+      "seconds": [
+        0.16369,
+        0.16241,
+        0.17868
+      ],
+      "median": 0.16369
+    },
+    "clips": [
+      "f4ee9eaf0810ae983e7bdf2c5b652446c31a59c7230afdae6b4cd932197b2132",
+      "eb74c03285a9dc7628dd34c285fd5ac0573a2050b47c9035d29a2aadf434b925",
+      "e9176239da035fa29d3085580d95b6be63c91fad3d3c6e9295db6e2c92e368a0"
+    ]
+  },
+  "candidate": {
+    "worker": "63fa6582721cd11fe02e149bcc203f78c2df580e8b834e56f5fbeb77b9745a55",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "native_720p_release": {
+      "seconds": [
+        7.95209,
+        9.10056,
+        8.17259
+      ],
+      "median": 8.17259
+    },
+    "rgb_sha256": "25766277a6938b880dbe1d67ea400ea27ad3c0fcb97a32ba893c75f48451f48a",
+    "audit_10_pairs": {
+      "seconds": [
+        0.04625,
+        0.03328,
+        0.03847
+      ],
+      "median": 0.03847
+    },
+    "metrics": [
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.097,
+        "mean_edge": 4.65
+      },
+      {
+        "mean_luma": 78.2,
+        "bright_frac": 0,
+        "dark_frac": 0,
+        "top_color_frac": 0.116,
+        "center_flat_frac": 0.098,
+        "mean_edge": 2.94
+      },
+      0
+    ],
+    "plan_cold": {
+      "seconds": [
+        0.36611
+      ],
+      "median": 0.36611
+    },
+    "plan_warm": {
+      "seconds": [
+        0.2416,
+        0.36341,
+        0.21729
+      ],
+      "median": 0.2416
+    },
+    "render_cold": {
+      "seconds": [
+        3.19646
+      ],
+      "median": 3.19646
+    },
+    "render_warm": {
+      "seconds": [
+        0.1496,
+        0.19565,
+        0.19364
+      ],
+      "median": 0.19364
+    },
+    "clips": [
+      "f4ee9eaf0810ae983e7bdf2c5b652446c31a59c7230afdae6b4cd932197b2132",
+      "eb74c03285a9dc7628dd34c285fd5ac0573a2050b47c9035d29a2aadf434b925",
+      "e9176239da035fa29d3085580d95b6be63c91fad3d3c6e9295db6e2c92e368a0"
+    ]
+  },
+  "paired": {
+    "reference": {
+      "worker": "729f64251d43263b8cf30f1d1c2eb68fad1277cd7d4265b7151c66563aa7fb1a",
+      "wall": [
+        4.00341,
+        3.603,
+        3.63058,
+        3.52721
+      ],
+      "cpu": [
+        3.33733,
+        3.46459,
+        3.59787,
+        3.3047
+      ],
+      "median_wall": 3.61679,
+      "median_cpu": 3.40096
+    },
+    "current": {
+      "worker": "63fa6582721cd11fe02e149bcc203f78c2df580e8b834e56f5fbeb77b9745a55",
+      "wall": [
+        3.83563,
+        4.82858,
+        3.07989,
+        3.55533
+      ],
+      "cpu": [
+        3.56759,
+        4.62755,
+        3.00157,
+        3.45007
+      ],
+      "median_wall": 3.69548,
+      "median_cpu": 3.50883
+    },
+    "rgb_sha256": "37479223a21765b9048560ca44221231b00450b8ab203521264c2363b0b0cf94"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "author": "JoshMckay",
+  "source": "https://opengameart.org/content/voxel-character-models-vox",
+  "sha256": "0c8786df831393d4b3e6ba7923b62154de0864f22f48009523f43e1cafb758f2",
+  "title": "chr_peasant_guy_blackhair.vox",
+  "license": "CC-BY-4.0",
+  "up": "Z",
+  "metres_per_unit": 0.05,
+  "local_use": true,
+  "evidence": "https://opengameart.org/content/voxel-character-models-vox",
+  "require": {
+    "route": "static-vox",
+    "opaque_cells": 435,
+    "grid": [
+      32,
+      32,
+      32
+    ]
+  }
+}
