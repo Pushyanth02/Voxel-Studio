@@ -6,7 +6,7 @@
 
 namespace picture {
 int width, height, aa;
-vector<V> image, reflection, defocus;
+vector<V> image, reflection, defocus, scatter;
 vector<float> waveX, waveY;
 
 void buffers(int w, int h) {
@@ -79,10 +79,11 @@ bool studio=false;
 struct Grade {
   float exposure=1, intensity=1, key=1, fill=1, rim=1, lamps=1, emission=1;
   float bloomGain=.33f, threshold=1, radius=1;
+  float volume=0, sunAngle=0, shadowStrength=1;
   bool story=false;
 };
 Grade grade;
-Grade readGrade() {
+Grade readGrade(bool extended) {
   auto param=[](float lo,float hi){
     float v=number();
     if(!isfinite(v)||v<lo||v>hi) throw runtime_error("invalid grade");
@@ -97,6 +98,11 @@ Grade readGrade() {
   g.lamps=param(0,3); g.emission=param(0,3);
   g.bloomGain=param(0,1.5f); g.threshold=255.f*param(.25f,2);
   g.radius=param(.25f,3);
+  if(extended) {
+    g.volume=param(0,1);
+    g.sunAngle=param(-75,75);
+    g.shadowStrength=param(0,1.25f);
+  }
   return g;
 }
 inline float brightPass(V c, float glow) {
@@ -143,6 +149,7 @@ inline V shade(int x,int y,int i,V ray) {
   bool floor=abs(p.y)<.006f && n.y>.99f;
   bool metal=s.matKind==MAT_METAL, skin=s.matKind==MAT_SKIN;
   float sh=s.nd>.01f ? visibility(p,n,s.nd) : 1;
+  if(grade.shadowStrength!=1) sh=1-grade.shadowStrength*(1-sh);
   float angle=1-sat(-ray.dot(n)*.93f);
   float rim=angle*angle;
   V light=amb*(.95f+.21f*n.y)+key*(s.diffuse*sh)+bounce*(.58f*s.bounceFactor);
@@ -203,6 +210,38 @@ inline V shade(int x,int y,int i,V ray) {
   return mix(c,fog,haze/(1+haze));
 }
 
+// Deterministic single scattering. Integrate to the first visible surface
+// or the far cap, then interpolate this low-frequency field at full size.
+void atmosphere() {
+  scatter.resize(bw*bh);
+  bands(bh,[&](int lo,int hi){
+    for(int y=lo;y<hi;y++) for(int x=0;x<bw;x++) {
+      int u=4*x*aa, v=4*y*aa;
+      V ray=cz+(cx*(u-ww*.5f)+cy*(v-hh*.5f))*(1/focal);
+      float iz=depth[v*ww+u];
+      constexpr int steps=12;
+      float dz=1.f/(max(iz,1.f/13)*steps);
+      V sum{};
+      for(int j=0;j<steps;j++){
+        float z=(j+.5f)*dz;
+        V p=eye+ray*z;
+        V q=ortho(p);
+        float transmission=1;
+        if(q.x>=0 && q.y>=0 && q.x<SS && q.y<SS &&
+           sm[int(q.y)*SS+int(q.x)]>q.z+.02f) transmission=.09f;
+        V flux=key*(transmission*5.2f);
+        for(const auto& l:lamps) {
+          V delta=l.p-p;
+          float fall=l.range/(l.range+delta.dot(delta));
+          flux=flux+l.c*(fall*fall*26.f);
+        }
+        sum=sum+flux*(dz/(1+.085f*z));
+      }
+      scatter[y*bw+x]=sum*(grade.volume*grade.intensity);
+    }
+  });
+}
+
 void drawFrame() {
   for(auto& b:objs) material(b);
   if(studio) {
@@ -216,6 +255,7 @@ void drawFrame() {
   buffers(width*aa,height*aa);
   setEnd=scenery.size();
   raster();
+  if(grade.volume>0) atmosphere();
   if(grade.bloomGain>0)fill(bloom.begin(),bloom.end(),V{});
   fill(defocus.begin(),defocus.end(),V{});
   bands(height,[&](int lo,int hi){
@@ -236,6 +276,7 @@ void drawFrame() {
           for(int j=0;j<2;j++) for(int k=0;k<2;k++)
             c=c+shade(sx+k,sy+j,i+j*ww+k,ray+(cx*(k-.5f)+cy*(j-.5f))*(1/focal))*.25f;
         }
+        if(grade.volume>0)c=c+sample(scatter,x,y);
         if(grade.story)c=c*grade.exposure;
         image[y*width+x]=c;
         auto& b=bloom[(y/4)*bw+x/4];
@@ -298,10 +339,15 @@ void render(int w,int h,int coverage) {
   batch();scenery.swap(objs);
   int tag;
   while(cin>>tag) {
-    if(tag!=-6 && tag!=-7) throw runtime_error("missing lights");
-    grade=tag==-7?readGrade():Grade{};
+    if(tag!=-6 && tag!=-7 && tag!=-8) throw runtime_error("missing lights");
+    grade=tag==-6?Grade{}:readGrade(tag==-8);
     auto rig=readLighting();
     if(grade.story) {
+      if(grade.sunAngle!=0) {
+        float a=grade.sunAngle*(3.14159265f/180.f);
+        V d=rig.direction;
+        rig.direction={d.x*cosf(a)+d.z*sinf(a),d.y,d.z*cosf(a)-d.x*sinf(a)};
+      }
       rig.key=rig.key*grade.key;
       rig.fill=rig.fill*grade.fill;
       rig.rim=rig.rim*grade.rim;

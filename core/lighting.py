@@ -2,7 +2,7 @@
 
 from .store import need
 
-# Order is part of the picture worker's -7 frame header.
+# Order is part of the -7 header and its -8 extension.
 LIMITS = dict(
     exposure=(-3, 3),
     intensity=(0, 3),
@@ -14,6 +14,9 @@ LIMITS = dict(
     bloom=(0, 1.5),
     threshold=(0.25, 2),
     radius=(0.25, 3),
+    volume=(0, 1),
+    sun_angle=(-75, 75),
+    shadow_strength=(0, 1.25),
 )
 BASE = dict(
     exposure=0,
@@ -26,6 +29,9 @@ BASE = dict(
     bloom=0.2,
     threshold=1,
     radius=1,
+    volume=0,
+    sun_angle=0,
+    shadow_strength=1,
 )
 PRESETS = {
     "platform": dict(
@@ -93,4 +99,10 @@ def packet(track, t):
     def at(v):
         return v[0] + u * (v[1] - v[0]) if isinstance(v, list) else v
 
-    return "-7 " + " ".join(format(at(track[k]), ".7g") for k in LIMITS) + " "
+    values = [at(track.get(k, BASE[k])) for k in LIMITS]
+    extended = values[-3:] != [0, 0, 1]
+    return (
+        ("-8 " if extended else "-7 ")
+        + " ".join(format(v, ".7g") for v in (values if extended else values[:-3]))
+        + " "
+    )
