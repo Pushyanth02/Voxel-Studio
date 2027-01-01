@@ -28,6 +28,18 @@ Use branch `m9` for the current source build. The previous release downloads bel
 - Custom animation code can call `core.staging.impact` and `pickup` in seconds. Drive sound and debris from the same contact time. Pass `material="metal"` to `Boxes.box` or `Boxes.local` when targeting the M9 picture worker. The optional prefix is `-9 <kind> 4` for default, metal, wood, skin, cloth or water (0–5). The original unprefixed palette path is unchanged. The packet fade now scales linear light before tone mapping.
 - The renderer blends across mirror and defocus thresholds. Close and medium camera side follows the initial blocking. Expression edits reuse unaffected 30-frame chunks except under automatic visibility, where a change may alter the entire camera path.
 
+### Optional online voice pass
+
+Install `edge-tts` from [rany2/edge-tts](https://github.com/rany2/edge-tts) and FFmpeg. Only this explicit command sends missing dialogue to Microsoft’s online speech service. It leaves existing takes and intentionally silent captions alone, extends short shots and writes a fresh portable story. Use `--voice ActorName=en-US-AvaNeural` for per-actor casting. The default also covers narration. Generated recordings need human review. Edge TTS produces speech only. Mix effects and music separately.
+
+```sh
+python -m pip install edge-tts
+edge-tts --list-voices
+python v1.py story edge-voice draft.json --out voiced --default en-US-AndrewNeural
+```
+
+The props `shelter`, `banner`, `rubble` and `brazier` are also available in Story. The brazier adds a warm local light.
+
 ## Pick a download
 
 | M8.5 maintenance build | Contents |

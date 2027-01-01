@@ -157,3 +157,60 @@ class Picture(unittest.TestCase):
         self.assertLess((abs(a - b).max(axis=2) > 10).mean(), 0.01)
         self.assertGreater(a.max(), 100)
         self.assertEqual(c.max(), 0)
+
+
+class VoicePass(unittest.TestCase):
+    def test_recording_scope(self):
+        import json
+        import wave
+        from core import edge_voice
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            with wave.open(str(path / "test.wav"), "wb") as wav:
+                wav.setparams((1, 2, 48000, 0, "NONE", "raw"))
+                wav.writeframes(bytes(96000))
+            shot = dict(
+                place="p",
+                frames=4,
+                text="Read this",
+                actors=[dict(id="A")],
+                speaker="A",
+            )
+            doc = dict(
+                schema=story.SCHEMA,
+                cast={"A": dict(look="guard")},
+                places={
+                    "p": dict(
+                        set="vault",
+                        props=[
+                            dict(id=k)
+                            for k in ("shelter", "banner", "brazier", "rubble")
+                        ],
+                    )
+                },
+                shots=[
+                    dict(shot, id="One"),
+                    dict(shot, id="Two", caption_only=True),
+                    dict(shot, id="Three", frames=45, take="test.wav"),
+                ],
+            )
+            (path / "source.json").write_text(json.dumps(doc))
+            with patch.object(
+                edge_voice, "record", return_value=(path / "test.wav").read_bytes()
+            ) as record:
+                result = edge_voice.prepare(
+                    path / "source.json", path / "ready", ["A=en-US-GuyNeural"], "other"
+                )
+                record.assert_called_once_with("Read this", "en-US-GuyNeural", path)
+            self.assertEqual(result["voiced"], ["One"])
+            edited, files = story.snapshot(path / "ready" / "story.json")
+            self.assertEqual(edited["shots"][0]["frames"], 34)
+            self.assertEqual(edited["shots"][2]["take"], "test.wav")
+            stage = Stage(
+                sequence.compile_shot(edited, edited["shots"][0], files),
+                {},
+                "landscape",
+            )
+            self.assertIn("5 ", stage.frame(0))

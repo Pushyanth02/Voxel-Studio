@@ -10,6 +10,7 @@ core/checkpoints.py
 core/detail.py
 core/direction.py
 core/duel.py
+core/edge_voice.py
 core/fight.json
 core/fight.py
 core/foley.py

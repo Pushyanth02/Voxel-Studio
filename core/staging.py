@@ -36,6 +36,52 @@ def place(scene, name, pos, rotation=I, scale=1, models=None):
         add(0, 2.41, 0, 0.4, 0.09, 0.4, DARK)
         add(0, 2.5, 0, 0.26, 0.12, 0.26, 0x9B5240)
         add(0, 2.6, 0, 0.075, 0.14, 0.075, GOLD)
+    elif name == "shelter":
+        add(0, 1.52, 0, 3.32, 3.1, 0.45, 0x302537)
+        add(0, 1.32, 0.24, 2.26, 2.64, 0.12, 0x120F27)
+        for d in (-1, 1):
+            add(d * 1.44, 1.56, 0.27, 0.46, 3.12, 0.52, 0x87726B)
+            add(d * 1.44, 2.14, 0.591, 0.19, 0.42, 0.18, 0xFFAD51, 2.1)
+            for j in range(3):
+                add(
+                    d * (1.34 - j * 0.18),
+                    2.75 + j * 0.23,
+                    0.28,
+                    0.65,
+                    0.25,
+                    0.55,
+                    0x986F5A,
+                )
+        add(0, 3.47, 0, 4.6, 0.27, 1.5, 0x724B46)
+        add(0, 3.06, 0.5, 0.55, 0.55, 0.24, GOLD)
+        add(0, 3.06, 0.65, 0.33, 0.33, 0.12, 0x971432)
+    elif name == "banner":
+        add(0, 1, 0, 0.78, 1.87, 0.05, 0x862836)
+        for d in (-1, 1):
+            add(0.33 * d, 1, 0.035, 0.044, 1.87, 0.03, GOLD)
+        add(0, 2, 0, 1.1, 0.09, 0.09, WOOD)
+        add(0, 1.21, 0.06, 0.33, 0.33, 0.04, GOLD)
+        add(0, 1.21, 0.09, 0.21, 0.21, 0.04, 0x862836)
+    elif name == "rubble":
+        for i in range(17):
+            width = 0.11 + 0.23 * abs(math.sin(i * 3.83))
+            add(
+                math.sin(i * 7) * 0.78,
+                width * 0.36,
+                math.cos(i * 5) * 0.45,
+                width,
+                width * 0.72,
+                width * 0.81,
+                (0x504859, 0x827173, 0x595461)[i % 3],
+            )
+    elif name == "brazier":
+        for d in (-1, 1):
+            add(d * 0.21, 0.36, 0, 0.1, 0.72, 0.16, DARK)
+        add(0, 0.78, 0, 0.65, 0.2, 0.56, 0x593C32)
+        add(0, 0.88, 0, 0.7, 0.06, 0.58, GOLD)
+        for i in range(5):
+            h = 0.27 + 0.17 * math.sin(i * 8)
+            add(0.1 * (i - 2), 0.9 + h * 0.5, 0, 0.11, h, 0.28, 0xFF8433, 1.2)
     elif name == "pine":
         add(0, 1, 0, 0.28, 2, 0.28, WOOD)
         for i, c in enumerate([0x125564, 0x15706C, 0x1F927F, 0x69B876]):
@@ -389,6 +435,8 @@ class Stage:
             scale = p.get("scale", 1)
             if p["id"] == "lamp":
                 light(x, y + 2.17 * scale, z, 0xFFB35E, 1.66 * scale, 1.38)
+            if p["id"] == "brazier":
+                light(x, y + 1.14 * scale, z, 0xFF8433, 1.6 * scale, 1.22)
             if p["id"] == "gate":
                 light(x, y + 1.6 * scale, z, 0x4DFFFF, 2 * scale, 0.65)
         self.header = f"-4 {len(bg.items)}\n" + bg.packet() + "-4 0\n"

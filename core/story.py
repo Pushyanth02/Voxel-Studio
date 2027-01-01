@@ -26,7 +26,20 @@ from .store import (
 )
 
 SETS = ("platform", "vault", "garden")
-PROPS = ("lamp", "crate", "pine", "bench", "gate", "books", "pot", "clock")
+PROPS = (
+    "lamp",
+    "crate",
+    "pine",
+    "bench",
+    "gate",
+    "books",
+    "pot",
+    "clock",
+    "shelter",
+    "banner",
+    "rubble",
+    "brazier",
+)
 GEAR = ("coat", "pack", "scarf", "cap", "goggles")
 MOTIONS = (
     "idle",
@@ -423,6 +436,13 @@ def write_source(doc, files, path):
 def options(sub):
     actions = sub.add_parser("story").add_subparsers(dest="action", required=True)
     actions.add_parser("library")
+    edge = actions.add_parser(
+        "edge-voice", help="send missing spoken lines to Edge TTS online"
+    )
+    edge.add_argument("source", type=Path)
+    edge.add_argument("--out", type=Path, required=True)
+    edge.add_argument("--voice", action="append", default=[], metavar="CAST_ID=VOICE")
+    edge.add_argument("--default", default="en-US-AndrewNeural")
     align = actions.add_parser("align")
     align.add_argument("source", type=Path)
     align.add_argument("--out", required=True, type=Path)
@@ -490,6 +510,10 @@ def perform(a):
             fps=30,
             max_frames=MAX,
         )
+    if a.action == "edge-voice":
+        from .edge_voice import prepare
+
+        return prepare(a.source, a.out, a.voice, a.default)
     if a.action == "align":
         return performance.align(a.source, a.out)
     if a.action == "draft":
