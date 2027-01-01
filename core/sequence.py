@@ -74,6 +74,24 @@ def compile_shot(doc, s, files):
     )
 
 
+def dialogue_report(shots, files, max_cps=20, min_seconds=0.75):
+    warnings = []
+    voiced = sum("take" in s for s in shots)
+    for s in shots:
+        if not s.get("text"):
+            continue
+        duration = (s["frames"] - s.get("offset", 0)) / 30
+        if "take" in s:
+            duration = min(duration, len(takes(files[s["take"]])) / 96000 + 0.1)
+        elif not s.get("caption_only"):
+            warnings.append(dict(shot=s["id"], reason="missing_take"))
+        if duration < min_seconds or len(s["text"]) > max_cps * duration:
+            warnings.append(
+                dict(shot=s["id"], reason="short_caption", seconds=round(duration, 3))
+            )
+    return dict(voiced=voiced, warnings=warnings)
+
+
 def soundtrack(shots, files, folder):
     captions = []
     cursor = 0
@@ -153,10 +171,20 @@ class Sequence:
 
     def spans(self):
         for index, spec in enumerate(self.specs):
-            sig = key([self.view, self.runtime, spec])
+            # Auto visibility can depend on expression geometry anywhere in
+            # the shot. Keep its conservative scope for camera consistency.
+            local = spec.get("visibility") != "auto"
+            tracks = ("mouth", "visemes") if local else ()
+            common = {k: v for k, v in spec.items() if k not in tracks}
+            sig = key([self.view, self.runtime, common])
             for start in range(0, spec["frames"], 30):
                 end = min(start + 30, spec["frames"])
-                yield index, start, end, key([sig, start, end])
+                yield (
+                    index,
+                    start,
+                    end,
+                    key([sig, start, end, [spec[k][start:end] for k in tracks]]),
+                )
 
     def part(self, k):
         return path_checked(self.parts / (k + ".h264"))
@@ -192,6 +220,7 @@ class Sequence:
         if self.args.aspect != "square":
             pixels = pixels * 16 // 9
         return dict(
+            dialogue=dialogue_report(self.shots, self.files),
             pending_frames=pending,
             repeated_frames=repeats,
             next_budget=next_budget,

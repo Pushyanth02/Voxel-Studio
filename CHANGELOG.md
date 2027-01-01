@@ -2,6 +2,10 @@
 
 The v1 milestones follow the original Voxel Studio 5.0 baseline. Each heading links to the tagged build and its checksums.
 
+## M9 source build
+
+Adds continuous gait cycles, handling and fall poses, contact timing helpers, explicit box materials, a working linear-light fade and smooth optics. Adds paged scout samples, dialogue warnings and face review details. Locally evaluated mouth tracks can reuse unaffected chunks. See the README for flags, cache boundaries and motion conventions.
+
 ## [M8.5 maintenance build](https://github.com/Pushyanth02/Voxel-Studio/releases/tag/m8.5)
 
 The lightweight runtime separates the full development tests from production. Shared assembly, subtitle timing, storyboard caching and integrity checks preserve the original Passage render.

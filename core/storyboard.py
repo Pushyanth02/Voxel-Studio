@@ -62,16 +62,33 @@ def save(path, image, readings):
 
 def scout(sequence, worker=None, profile=None):
     """Reuse identical shots, even across revisions, without trusting damaged tiles."""
-    n = len(sequence.shots)
-    need(n <= 48, "scout supports up to 48 shots")
+    page = getattr(sequence.args, "page", 1)
+    sample = getattr(sequence.args, "sample", "middle")
+    pages = math.ceil(len(sequence.shots) / 48)
+    need(1 <= page <= pages, "invalid scout page")
+    first = (page - 1) * 48
+    shots = sequence.shots[first : first + 48]
+    n = len(shots)
+
+    def index(shot):
+        if sample == "impact" and shot.get("duel"):
+            return shot["duel"][0]["frame"]
+        return {"start": 0, "end": shot["frames"] - 1}.get(sample, shot["frames"] // 2)
+
     folder = path_checked(sequence.root / "scouts")
 
-    ids = [key([sequence.view, sequence.runtime, spec]) for spec in sequence.specs]
-    path = path_checked(folder / (key(ids) + ".png"))
+    ids = [
+        key([sequence.view, sequence.runtime, spec, index(shot)])
+        for spec, shot in zip(sequence.specs[first : first + n], shots)
+    ]
+    path = path_checked(folder / (key([first, ids]) + ".png"))
     readings = cached(path)
     if readings is not None:
         return dict(
             sheet=str(path),
+            page=page,
+            pages=pages,
+            sample=sample,
             rendered_frames=0,
             cached=True,
             metering=readings,
@@ -100,8 +117,8 @@ def scout(sequence, worker=None, profile=None):
     )
     for i, k in enumerate(ids):
         if records[k] is None:
-            stage = sequence.stage(i)
-            idx = sequence.shots[i]["frames"] // 2
+            stage = sequence.stage(first + i)
+            idx = index(shots[i])
             raw = sp.check_output(
                 worker_command(worker, profile),
                 input=(stage.header + stage.frame(idx)).encode(),
@@ -121,10 +138,13 @@ def scout(sequence, worker=None, profile=None):
         else:
             with Image.open(tiles[k]) as tile:
                 sheet.paste(tile, (i % cols * (tw + 6), i // cols * (th + 6)))
-        readings.append(dict(index=i, **records[k]))
+        readings.append(dict(index=first + i, **records[k]))
     save(path, sheet, readings)
     return dict(
         sheet=str(path),
+        page=page,
+        pages=pages,
+        sample=sample,
         rendered_frames=missing,
         cached=False,
         metering=readings,

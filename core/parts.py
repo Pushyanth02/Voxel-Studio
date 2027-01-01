@@ -25,14 +25,20 @@ def axis_y(y, front=Z):
     return np.column_stack((x, y, np.cross(x, y)))
 
 
+MATERIALS = ("default", "metal", "wood", "skin", "cloth", "water")
+
+
 class Boxes:
     def __init__(self):
         self.items = []
+        self.materials = {}
 
-    def box(self, pos, size, color, frame=I, glow=0):
+    def box(self, pos, size, color, frame=I, glow=0, *, material=None):
+        if material is not None:
+            self.materials[len(self.items)] = MATERIALS.index(material)
         self.items.append((np.asarray(pos), size, color, frame, glow))
 
-    def local(self, pos, frame, scale=1):
+    def local(self, pos, frame, scale=1, *, material=None):
         def add(x, y, z, w, h, d, color, g=0):
             self.box(
                 pos + frame @ np.array([x, y, z]) * scale,
@@ -40,6 +46,7 @@ class Boxes:
                 color,
                 frame,
                 g,
+                material=material,
             )
 
         return add
@@ -47,11 +54,14 @@ class Boxes:
     def packet(self):
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", "Gimbal lock detected")
-            rot = Rotation.from_matrix(np.array([i[3] for i in self.items])).as_euler("YXZ")
+            rot = Rotation.from_matrix(np.array([i[3] for i in self.items])).as_euler(
+                "YXZ"
+            )
         return "".join(
-            "4 %.6f %.6f %.6f %.7f %.7f %.7f 1 %.6f %.6f %.6f %d %.3f\n"
+            (f"-9 {self.materials[i]} " if i in self.materials else "")
+            + "4 %.6f %.6f %.6f %.7f %.7f %.7f 1 %.6f %.6f %.6f %d %.3f\n"
             % (*pos, r[1], r[0], r[2], *size, color, glow)
-            for (pos, size, color, _, glow), r in zip(self.items, rot)
+            for i, ((pos, size, color, _, glow), r) in enumerate(zip(self.items, rot))
         )
 
 
@@ -69,7 +79,9 @@ def actor(scene, pose, look=None):
     tall = pose["profile"] == "tall"
     s = p["height"] / 1.88
     coat, trim, skin, scarf = (
-        (0x135056, 0x0A3039, 0x995138, 0xEFD5A6) if tall else (0x205CC9, 0x192D7B, 0xECA470, RED)
+        (0x135056, 0x0A3039, 0x995138, 0xEFD5A6)
+        if tall
+        else (0x205CC9, 0x192D7B, 0xECA470, RED)
     )
     pant = 0x282539 if tall else 0x332742
     bright = 0xFFC967 if tall else 0x598FFF
@@ -234,11 +246,23 @@ def actor(scene, pose, look=None):
             )
         if jaw > 0.32:
             mouth(
-                0, -0.022 * jaw - height * 0.29, 0.023, width * 0.62, 0.033 * jaw, 0.011, 0xDC6562
+                0,
+                -0.022 * jaw - height * 0.29,
+                0.023,
+                width * 0.62,
+                0.033 * jaw,
+                0.011,
+                0xDC6562,
             )
     else:
         mouth(
-            0, 0, 0.01, 0.263 - 0.108 * face["round"], 0.029 + 0.107 * face["open"], 0.017, 0x4E2527
+            0,
+            0,
+            0.01,
+            0.263 - 0.108 * face["round"],
+            0.029 + 0.107 * face["open"],
+            0.017,
+            0x4E2527,
         )
         if face["open"] > 0.3:
             mouth(0, -0.037, 0.022, 0.128, 0.032 * face["open"], 0.01, 0xDF7772)
@@ -256,7 +280,9 @@ def actor(scene, pose, look=None):
         ):
             a, b = point(start), point(end)
             length = N(b - a) / s
-            frame = axis_y(a - b, f["chest" if bone in ("upper_arm", "forearm") else "feet"][:, 2])
+            frame = axis_y(
+                a - b, f["chest" if bone in ("upper_arm", "forearm") else "feet"][:, 2]
+            )
             part = scene.local((a + b) / 2, frame, s)
             w = 2 * CONFIG["clearance_radii"][bone]
             part(0, 0, 0, w, length + 0.035, w, col)
@@ -277,7 +303,15 @@ def actor(scene, pose, look=None):
                         0.232 - 0.012 * m,
                         (GOLD, RUST, 0xD28732)[m] if tall else (bright, coat, trim)[m],
                     )
-                part(0, -length * 0.42, 0, 0.156, 0.043, 0.154, trim if tall else 0xE9E1D2)
+                part(
+                    0,
+                    -length * 0.42,
+                    0,
+                    0.156,
+                    0.043,
+                    0.154,
+                    trim if tall else 0xE9E1D2,
+                )
             if bone == "forearm":
                 part(0, -0.016, 0, 0.135, 0.15, 0.137, 0x995321 if tall else skin)
                 for y in (0.054, -0.092):
@@ -288,7 +322,9 @@ def actor(scene, pose, look=None):
         boot(0, 0.089, 0.035, 0.179, 0.081, 0.29, LEATHER)
         boot(0, 0.127, -0.024, 0.166, 0.095, 0.174, LEATHER)
         hand = scene.local(
-            point("palm"), axis_y(pose["weapon"]["axis"]) if pose["weapon"] else f["chest"], s
+            point("palm"),
+            axis_y(pose["weapon"]["axis"]) if pose["weapon"] else f["chest"],
+            s,
         )
         hand(0, 0, 0, 0.135, 0.132, 0.14, LEATHER)
         for a in (-1, 0, 1):
@@ -306,7 +342,13 @@ def weapon(scene, pose):
         blade(0, base, 0, 0.303, 0.042, 0.082, GOLD)
         blade(0, base, 0.041, 0.066, 0.062, 0.02, 0x42CADA, 0.24)
         blade(
-            0, (tip + base) / 2, 0, 0.063, tip - base, CONFIG["equipment"]["blade_depth"], 0xC3DDFA
+            0,
+            (tip + base) / 2,
+            0,
+            0.063,
+            tip - base,
+            CONFIG["equipment"]["blade_depth"],
+            0xC3DDFA,
         )
         blade(-0.023, (tip + base) / 2, 0.018, 0.015, tip - base, 0.004, 0xF6F8FD, 0.18)
         blade(0.019, (tip + base) / 2, 0.018, 0.023, tip - base, 0.004, 0x6886AA)
@@ -375,7 +417,11 @@ def station(clock_height=2.117, midnight=False):
             add(x + j * 0.508, 0.254, -1.423, 0.089, 0.512, 0.204, 0x182539)
     for k in range(36):
         ang = k * math.pi / 18
-        for r, c, d in ((0.468, 0x263649, 0.115), (0.409, GOLD, 0.061), (0.36, 0xC18F47, 0.07)):
+        for r, c, d in (
+            (0.468, 0x263649, 0.115),
+            (0.409, GOLD, 0.061),
+            (0.36, 0xC18F47, 0.07),
+        ):
             add(
                 r * math.cos(ang),
                 clock_height + r * math.sin(ang),

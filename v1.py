@@ -113,7 +113,7 @@ def run(argv):
         from core.native import package
 
         return dict(
-            phase="M8.5",
+            phase="M9",
             story=dict(schema=story.SCHEMA, max_frames=story.MAX, fps=30),
             workspace=dict(
                 schema="voxel.workspace/1",

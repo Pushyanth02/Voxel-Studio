@@ -6,6 +6,11 @@
 
 namespace picture {
 int width, height, aa;
+float mirrorWeight;
+float ramp(float x) {
+  float t=sat(x);
+  return t*t*(3-2*t);
+}
 vector<V> image, reflection, defocus, scatter;
 vector<float> waveX, waveY;
 
@@ -174,8 +179,8 @@ inline V shade(int x,int y,int i,V ray) {
   }
   if(skin) c=c*V{.82f,.87f,.93f}+V{22,10,5};
   if(skin && s.base.x<180) c=c+V{21,10,5};
-  if(s.matKind==MAT_CLOTH && z<focus+.55f)
-    c=c+V{6,8,13}*(.5f+rim);
+  if(s.matKind==MAT_CLOTH)
+    c=c+V{6,8,13}*((.5f+rim)*ramp((focus+.75f-z)/.4f));
   // Depth discontinuities give contact shade, restricted to nearby geometry.
   float ao=0;
   int r=clamp(int(.047f*focal*iz),2,32);
@@ -198,7 +203,7 @@ inline V shade(int x,int y,int i,V ray) {
     V reflected=sample(reflection,clamp(px+int(ripple*3),0,width-1),
                                   clamp(py+int(ripple*1.7f),0,height-1));
     float wet=sat(.14f+.35f*rim+.04f*ripple);
-    c=mix(c*.85f,reflected,wet);
+    c=mix(c*.85f,mix(sky,reflected,mirrorWeight),wet);
   }
   if(grade.story) c=c*grade.intensity;
   if(s.g>.01f) {
@@ -243,21 +248,24 @@ void atmosphere() {
 }
 
 void drawFrame() {
-  for(auto& b:objs) material(b);
+
   if(studio) {
     shoes.clear();
     for(auto& b:objs)
       if(b.c.x==38 && b.c.y==28 && b.c.z==36 && b.m.p.y<.075f)
         shoes.push_back(b.m.p);
   }
-  if(!studio && eye.y<2.1f && focus>3) mirror();
+  // Compute only nonzero contributions. Both weights are independent of seek order.
+  mirrorWeight=studio ? 0 : ramp((2.4f-eye.y)/.6f)*ramp((focus-2.7f)/.6f);
+  const float blur=studio ? 0 : ramp((3.3f-focus)/.6f);
+  if(mirrorWeight>0) mirror();
   else fill(reflection.begin(),reflection.end(),sky);
   buffers(width*aa,height*aa);
   setEnd=scenery.size();
   raster();
   if(grade.volume>0) atmosphere();
   if(grade.bloomGain>0)fill(bloom.begin(),bloom.end(),V{});
-  if(!studio && focus<3) fill(defocus.begin(),defocus.end(),V{});
+  if(blur>0) fill(defocus.begin(),defocus.end(),V{});
   bands(height,[&](int lo,int hi){
     for(int y=lo;y<hi;y++) {
       int sy=y*aa;
@@ -280,7 +288,7 @@ void drawFrame() {
         if(grade.story)c=c*grade.exposure;
         image[y*width+x]=c;
         auto& b=bloom[(y/4)*bw+x/4];
-        if(!studio && focus<3) defocus[(y/4)*bw+x/4]=defocus[(y/4)*bw+x/4]+c*(1.f/16);
+        if(blur>0) defocus[(y/4)*bw+x/4]=defocus[(y/4)*bw+x/4]+c*(1.f/16);
         if(grade.bloomGain>0){
           float weight=grade.story?brightPass(c,depth[i]>0?surf[mat[i]].g:0):sat((max({c.x,c.y,c.z})-155.f)/165.f);
           b=b+c*(weight/16.f);
@@ -288,7 +296,7 @@ void drawFrame() {
       }
     }
   });
-  if(!studio && focus<3) soft(defocus,1);
+  if(blur>0) soft(defocus,1);
   if(grade.bloomGain>0){
     int edge=grade.story ? min(width,height) : height;
     soft(bloom,max(1,int(edge*grade.radius/110)));
@@ -300,16 +308,16 @@ void drawFrame() {
       int i=y*width+x;
       float u=(x-width*.5f)/width, v=(y-height*.5f)/height;
       V base=image[i];
-      if(!studio && focus<3) {
+      if(blur>0) {
         float iz=depth[(y*ww+x)*aa];
         float amount=iz>0 ? sat((1/iz-focus-.39f)*.53f) : 1.f;
-        base=mix(base,sample(defocus,x,y),amount*.78f);
+        base=mix(base,sample(defocus,x,y),amount*.78f*blur);
       }
       V c=base;
       if(grade.bloomGain>0)c=c+sample(bloom,x,y)*grade.bloomGain;
       c=c*(1-.48f*(u*u+v*v));
       if(studio)c=base*(1-.13f*(u*u+v*v));
-      auto film=[&](float a){ if(studio)return (unsigned char)clamp(a+.5f,0.f,255.f); return lut.aces[clamp(int(8*a),0,4095)]; };
+      auto film=[&](float a){ a*=fade; if(studio)return (unsigned char)clamp(a+.5f,0.f,255.f); return lut.aces[clamp(int(8*a),0,4095)]; };
       rgb[i*3]=film(c.x);rgb[i*3+1]=film(c.y);rgb[i*3+2]=film(c.z);
     }
   });
@@ -332,7 +340,25 @@ void render(int w,int h,int coverage) {
   auto batch=[](){
     int count=code();
     if(count<0||count>65536) throw runtime_error("invalid batch");
-    for(int j=0;j<count;j++) object();
+    for(int j=0;j<count;j++) {
+      size_t start=objs.size();
+      cin >> ws;
+      if(cin.peek()=='-') {
+        // M9 prefix for an explicitly typed box. Leave the pinned reader intact.
+        if(number()!=-9) throw runtime_error("unknown object prefix");
+        float kind=number();
+        if(kind<0 || kind>5 || floorf(kind)!=kind || number()!=4)
+          throw runtime_error("bad material box");
+        M m=transform();
+        V dim=xyz();
+        int c=code();
+        float glow=number();
+        box(m,0,0,0,dim.x,dim.y,dim.z,c,glow,1,(uint8_t)kind);
+      } else {
+        object();
+        for(size_t k=start;k<objs.size();k++) material(objs[k]);
+      }
+    }
   };
   batch();
   if(code()!=-4) throw runtime_error("missing architecture");
@@ -361,7 +387,7 @@ void render(int w,int h,int coverage) {
     if(height<.1f||(from-to).cross(Y).len()<.01f) throw runtime_error("invalid lens");
     buffers(w*aa,h*aa);
     camera(from,to,height,bank);setbuild(5,&rig);
-    fade=number();objs=scenery; lamps.clear();
+    fade=sat(number());objs=scenery; lamps.clear();
     batch();
     if(grade.story) for(auto& lamp:lamps) lamp.c=lamp.c*grade.lamps;
     drawFrame();

@@ -18,6 +18,16 @@
 
 Voxel Studio is a local animation toolkit for artists and coding agents. A JSON story defines the cast, props, dialogue, camera and lighting for each shot. The command line returns a JSON result with revision IDs, frame budgets and paths to rendered files. Planning works offline with the Python standard library.
 
+## M9 source build
+
+Use branch `m9` for the current source build. The previous release downloads below remain pinned to M8.5. Start with a separate store when switching versions.
+
+- Story actors now support `walk`, `run`, `kneel`, `rise`, `equip`, `hold`, `attack` and `fall`. A gait covers two cycles. For looping in a custom scene, accumulate the completed displacement or subtract the linear displacement from the sampled joints and drive the actor along your own path. Equip and attack use the right palm socket. Kneel and rise use the existing lowered sit pose.
+- Use `story scout` with `--page 1` through the last page (48 shots each). Use `--sample start|middle|end|impact`. Impact picks the first duel contact or falls back to the midpoint. A scout still samples a single instant per shot. Look at `visibility.issues` for sampled occlusions and turned faces. Intentional rear shots can leave visibility off.
+- Read `story plan` → `dialogue.warnings` for missing takes and captions shorter than 0.75 seconds or above 20 characters/second. Set shot field `caption_only` to true for an intentionally unvoiced caption. These checks do not transcribe recordings.
+- Custom animation code can call `core.staging.impact` and `pickup` in seconds. Drive sound and debris from the same contact time. Pass `material="metal"` to `Boxes.box` or `Boxes.local` when targeting the M9 picture worker. The optional prefix is `-9 <kind> 4` for default, metal, wood, skin, cloth or water (0–5). The original unprefixed palette path is unchanged. The packet fade now scales linear light before tone mapping.
+- The renderer blends across mirror and defocus thresholds. Close and medium camera side follows the initial blocking. Expression edits reuse unaffected 30-frame chunks except under automatic visibility, where a change may alter the entire camera path.
+
 ## Pick a download
 
 | M8.5 maintenance build | Contents |
@@ -33,7 +43,7 @@ For the ZIP, extract into a writable folder and follow START.md. For a source ch
 On Linux, install Python 3.10 or newer, a C++20 compiler and FFmpeg with ffprobe, libx264 and AAC. The first render compiles the worker. No GPU or paid API is required.
 
 ```sh
-git clone https://github.com/Pushyanth02/Voxel-Studio.git
+git clone -b m9 https://github.com/Pushyanth02/Voxel-Studio.git
 cd Voxel-Studio
 python3 -m venv .venv
 . .venv/bin/activate

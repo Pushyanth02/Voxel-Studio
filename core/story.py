@@ -28,7 +28,22 @@ from .store import (
 SETS = ("platform", "vault", "garden")
 PROPS = ("lamp", "crate", "pine", "bench", "gate", "books", "pot", "clock")
 GEAR = ("coat", "pack", "scarf", "cap", "goggles")
-MOTIONS = ("idle", "step", "turn", "reaction", "block", "sit")
+MOTIONS = (
+    "idle",
+    "step",
+    "turn",
+    "reaction",
+    "block",
+    "sit",
+    "walk",
+    "run",
+    "attack",
+    "equip",
+    "hold",
+    "fall",
+    "rise",
+    "kneel",
+)
 CAMERAS = ("wide", "medium", "close", "orbit", "follow")
 SCHEMA = "voxel.story/1"
 MAX = 54000
@@ -196,7 +211,7 @@ def validate(doc, files):
     for s in shots:
         fields(
             s,
-            "id frames actors place props text speaker take offset camera focus lighting timing spoken duel visibility",
+            "id frames actors place props text speaker take offset camera focus lighting timing spoken duel visibility caption_only",
         )
         lighting.check(s.get("lighting", {}))
         need(
@@ -275,6 +290,11 @@ def validate(doc, files):
             and all(ch.isprintable() for ch in text),
             "invalid caption",
         )
+        if "caption_only" in s:
+            need(
+                type(s["caption_only"]) is bool and text and "take" not in s,
+                "caption_only requires a caption without audio",
+            )
         offset = s.get("offset", 0)
         need(type(offset) == int and 0 <= offset < s["frames"], "invalid speech offset")
         if "take" in s:
@@ -443,6 +463,13 @@ def options(sub):
             p.add_argument("--quality", choices=("fast", "film"), default="fast")
             p.add_argument("--memory-mb", type=int)
             p.add_argument("--budget", type=int, default=30)
+            if action == "scout":
+                p.add_argument("--page", type=int, default=1)
+                p.add_argument(
+                    "--sample",
+                    choices=("start", "middle", "end", "impact"),
+                    default="middle",
+                )
 
 
 def perform(a):
@@ -455,7 +482,7 @@ def perform(a):
             gear=GEAR,
             motions=MOTIONS,
             duel_moves=list(duel.MOVES),
-            visibility=["off","check","auto"],
+            visibility=["off", "check", "auto"],
             gestures=performance.GESTURES,
             cameras=CAMERAS,
             looks=list(wardrobe.LOOKS),

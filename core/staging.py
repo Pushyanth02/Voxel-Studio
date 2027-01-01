@@ -195,15 +195,60 @@ def backdrop(scene, location):
 
 def pose_at(entry, design, heading, t, face):
     """Sample directly at t. Animation never depends on the last rendered frame."""
+    action = entry.get("motion", "idle")
+    base, phase = {
+        "attack": ("reaction", t),
+        "equip": ("idle", t),
+        "hold": ("idle", t),
+        "fall": ("reaction", t),
+        "rise": ("sit", 0.5 + 0.5 * t),
+        "kneel": ("sit", 0.5 * t),
+    }.get(action, (action, t))
     pose = evaluate(
         design.get("profile", "tall"),
-        entry.get("motion", "idle"),
-        t,
+        base,
+        phase,
         face={k: v for k, v in face.items() if k in ("open", "round")},
         heading=heading,
         style="block",
     )
     pose["face"].update(face)
+    joints, frames = pose["joints"], pose["frames"]
+    if action in ("equip", "hold", "attack"):
+        # Recover to the same ready pose after the cut. Carry the wrist
+        # rotation on the prop socket as well as the hand.
+        weight = min(1, t / 0.82) if action == "equip" else 1
+        phase = 0.46 * weight
+        direct(pose, {"gesture": "offer"}, phase)
+        swing = 0.0
+        if action == "attack":
+            swing = float(
+                np.interp(t, [0, 0.32, 0.56, 0.7, 1], [0, -1.35, 0.88, 0.94, 0])
+            )
+            pivot = joints["shoulder.r"]
+            rot = (
+                frames["chest"]
+                @ Rotation.from_euler("x", swing).as_matrix()
+                @ frames["chest"].T
+            )
+            for part in ("elbow.r", "wrist.r", "palm.r"):
+                joints[part] = pivot + rot @ (joints[part] - pivot)
+        frames["grip"] = (
+            frames["feet"]
+            @ Rotation.from_euler("x", swing + 1.45 * (1 - weight)).as_matrix()
+        )
+    if action == "fall":
+        # Tip about the feet, rebound on contact, settle on the back.
+        u = min(1, t / 0.77)
+        angle = -1.57 * u * u + 0.14 * math.sin(math.pi * (t - 0.77) / 0.23) ** 2 * (
+            t > 0.77
+        )
+        rot = yaw(heading) @ Rotation.from_euler("x", angle).as_matrix() @ yaw(-heading)
+        for k in joints:
+            joints[k] = rot @ joints[k] + np.array([0, 0.225 * math.sin(angle) ** 2, 0])
+        for k in frames:
+            frames[k] = rot @ frames[k]
+        pose["plants"] = {}
     return pose
 
 
@@ -304,7 +349,7 @@ def perform(scene, design, origin, pose, models):
             "head": (j["neck"] + 8.5 * u * f["head"][:, 1], f["head"]),
             "back": (j["chest"] - 4 * u * f["chest"][:, 2], f["chest"]),
             "left": (j["palm.l"], f["feet"]),
-            "right": (j["palm.r"], f["feet"]),
+            "right": (j["palm.r"], f.get("grip", f["feet"])),
         }[a["socket"]]
         if a["socket"] in ("left", "right"):
             anchor = anchor + frame[:, 2] * 2.6 * u - frame[:, 1] * 1.5 * u
@@ -402,7 +447,15 @@ class Stage:
                     origin + pose["joints"][k] * design.get("scale", 1)
                     for k in ("eye.l", "eye.r", "mouth")
                 ]
-                faces.append((start, len(scene.items), points))
+                faces.append(
+                    (
+                        start,
+                        len(scene.items),
+                        points,
+                        pose["frames"]["head"][:, 2],
+                        name,
+                    )
+                )
             heads[name] = h
             roots.append(r)
         cam = s["camera"]
@@ -426,7 +479,8 @@ class Stage:
             az = math.atan2(forward[0], forward[2]) - 0.47 + 0.34 * smooth
             rise = 0.17 * size
         elif heads and cam in ("close", "medium"):
-            head = heads[s["focus"] or next(iter(heads))]
+            name = s["focus"] or next(iter(heads))
+            head = heads[name]
             close = cam == "close"
             target = head - [0, 0.089 if close else 0.28, 0]
             height = (
@@ -435,7 +489,7 @@ class Stage:
                 * max(1, 0.84 / self.ratio)
             )
             distance = 2.16 if close else 3.37
-            az = 0.21 * math.cos(math.pi * t) - 0.17 * np.sign(head[0])
+            az = 0.21 * math.cos(math.pi * t) - 0.17 * np.sign(cast[name][2][0])
             rise = 0.062
         else:
             center = np.mean(roots, axis=0) if roots else np.array([0.0, 1.0, 0.0])
@@ -509,3 +563,28 @@ class Stage:
             + effects
             + (scene.packet() if scene.items else "")
         )
+
+
+def impact(t, when, duration, start, contact, rebound=0.0):
+    """Sample a strike in world space. Return the tip and signed seconds from contact.
+
+    The approach accelerates to the specified contact point. Hold there, or
+    rebound a fraction of the travel. The signed offset also drives FX and sound.
+    """
+    if duration <= 0 or not 0 <= rebound <= 1:
+        raise ValueError("invalid strike duration or rebound")
+    age = t - when
+    progress = max(0, min(1, 1 + age / duration)) ** 2
+    if age > 0:
+        progress -= rebound * math.sin(math.pi * min(1, age / duration)) ** 2
+    start, contact = np.asarray(start), np.asarray(contact)
+    return start + (contact - start) * progress, age
+
+
+def pickup(t, start, duration, rest, hand):
+    """Transfer a loose prop to a tracked hand, with zero blend speed at both ends."""
+    if duration <= 0:
+        raise ValueError("invalid pickup duration")
+    u = max(0, min(1, (t - start) / duration))
+    blend = u * u * (3 - 2 * u)
+    return np.asarray(rest) * (1 - blend) + np.asarray(hand) * blend
