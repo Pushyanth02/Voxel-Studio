@@ -53,7 +53,7 @@ def example(source, name):
     doc, files = story.snapshot(source)
     with tempfile.TemporaryDirectory() as tmp:
         rev = story.Story(Path(tmp), name).commit(None, doc, files)
-    need(len(doc["shots"]) <= 48, "workspace scout supports at most 48 shots")
+    count = len(doc["shots"])
     contents = {name + "/" + k: v for k, v in files.items()}
     contents[name + "/story.json"] = (
         json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
@@ -72,7 +72,7 @@ def example(source, name):
     commands = {
         "import": cmd("import", "../" + name + "/story.json"),
         "plan": cmd("plan", *view),
-        "scout": cmd("scout", *scout, str(len(doc["shots"])), regular=True),
+        "scout": cmd("scout", *scout, str(min(count,48)), regular=True),
         "cached_scout": cmd("scout", *scout, "0"),
         "render": cmd(
             "render",
@@ -83,6 +83,14 @@ def example(source, name):
         ),
         "result": cmd("result", *view),
     }
+    # Preserve the original page-one command keys. Order every extra page
+    # before the render so the printed runbook reviews the complete story.
+    for start in range(48, count, 48):
+        page = str(1+start//48)
+        commands["scout_"+page] = cmd("scout", *scout, str(min(count-start,48)), "--page", page, regular=True)
+        commands["cached_scout_"+page] = cmd("scout", *scout, "0", "--page", page)
+    for name_key in ("render","result"):
+        commands[name_key] = commands.pop(name_key)
     meta = dict(
         cwd=ENGINE,
         revision=rev,
@@ -92,7 +100,7 @@ def example(source, name):
     )
     contents["example.json"] = (json.dumps(meta, indent=2) + "\n").encode()
     lines = "\n".join(" ".join(row) for row in commands.values())
-    contents["START.md"] = f"""# Voxel Studio v1 · Phase 8 maintenance build
+    contents["START.md"] = f"""# Voxel Studio v1 · M9 source build
 
 Unzip into a fresh writable folder. Read example.json for input hashes and argument arrays. Run the commands below from the extracted root. Import and plan use Python 3.10+ with the standard library. Rendering needs NumPy, SciPy, Pillow, a C++20 compiler, FFmpeg with libx264 and AAC, and ffprobe. Run python v1.py doctor in {ENGINE} to check installed tools.
 
